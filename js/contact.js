@@ -666,7 +666,7 @@
       );
     } finally {
       els.submitBtn.disabled = false;
-      els.submitBtn.textContent = `Send Message to ${pastorDisplayName}`;
+      els.submitBtn.textContent = 'Send Your Message';
     }
   }
 
@@ -714,9 +714,6 @@
       formConfig = cfg.contactForm;
       pastorEmail = cfg.pastor?.email || '';
       pastorDisplayName = cfg.pastor?.displayName || 'our Pastor';
-      if (els.submitBtn) {
-        els.submitBtn.textContent = `Send Message to ${pastorDisplayName}`;
-      }
       if (formConfig?.turnstileSiteKey) {
         loadTurnstileIfConfigured(formConfig.turnstileSiteKey);
       }
