@@ -207,7 +207,8 @@ export function buildSermonsData({ sermonsDir = SERMONS_DIR, now = new Date() } 
   const defaultPreacher = getDefaultPreacher();
   const files = fs
     .readdirSync(sermonsDir)
-    .filter((f) => f.endsWith('.md') && !f.startsWith('_'));
+    .filter((f) => f.endsWith('.md') && !f.startsWith('_'))
+    .sort();
 
   const sermons = [];
   const searchCorpus = {};
@@ -305,8 +306,36 @@ function main() {
   const { indexPayload, searchCorpus, stats } = buildSermonsData({ sermonsDir, now });
 
   fs.mkdirSync(path.dirname(indexOut), { recursive: true });
-  fs.writeFileSync(indexOut, JSON.stringify(indexPayload), 'utf8');
-  fs.writeFileSync(searchOut, JSON.stringify(searchCorpus), 'utf8');
+
+  // Compare sermon data (excluding generatedAt) so scheduled runs never rewrite on no-op
+  let indexChanged = true;
+  if (fs.existsSync(indexOut)) {
+    try {
+      const prev = JSON.parse(fs.readFileSync(indexOut, 'utf8'));
+      const prevComparable = JSON.stringify({ total: prev.total, sermons: prev.sermons });
+      const nextComparable = JSON.stringify({ total: indexPayload.total, sermons: indexPayload.sermons });
+      indexChanged = prevComparable !== nextComparable;
+    } catch {
+      indexChanged = true;
+    }
+  }
+
+  const nextSearchJson = JSON.stringify(searchCorpus);
+  let searchChanged = true;
+  if (fs.existsSync(searchOut)) {
+    try {
+      searchChanged = fs.readFileSync(searchOut, 'utf8') !== nextSearchJson;
+    } catch {
+      searchChanged = true;
+    }
+  }
+
+  if (indexChanged) {
+    fs.writeFileSync(indexOut, JSON.stringify(indexPayload), 'utf8');
+  }
+  if (searchChanged) {
+    fs.writeFileSync(searchOut, nextSearchJson, 'utf8');
+  }
 
   const indexKb = (fs.statSync(indexOut).size / 1024).toFixed(1);
   const searchKb = (fs.statSync(searchOut).size / 1024).toFixed(1);
@@ -314,8 +343,8 @@ function main() {
     `Built sermons index: ${stats.published} published (${stats.booksCount} books), ` +
     `${stats.skippedDrafts} draft(s) hidden, ${stats.skippedScheduled} future-scheduled hidden.`
   );
-  console.log(`  - ${path.relative(ROOT, indexOut)}: ${indexKb} KB`);
-  console.log(`  - ${path.relative(ROOT, searchOut)}: ${searchKb} KB`);
+  console.log(`  - ${path.relative(ROOT, indexOut)}: ${indexKb} KB (${indexChanged ? 'updated' : 'unchanged'})`);
+  console.log(`  - ${path.relative(ROOT, searchOut)}: ${searchKb} KB (${searchChanged ? 'updated' : 'unchanged'})`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
