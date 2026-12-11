@@ -292,6 +292,22 @@ button, input, textarea, select {
   color: #0e2c3f;
 }
 
+.nav-cta.has-service-override.is-service-canceled {
+  border-color: #f3c4be;
+  background: #fee4e2;
+  color: #912018;
+}
+
+.nav-cta.has-service-override.is-service-canceled:hover {
+  border-color: #b42318;
+  background: #fcd2ce;
+  color: #7a1b14;
+}
+
+.nav-cta.has-service-override.is-service-canceled .nav-cta-tag {
+  background: #b42318;
+}
+
 .nav-cta-override {
   display: inline-flex;
   align-items: center;
@@ -659,7 +675,8 @@ button, input, textarea, select {
   padding: 13px 16px;
 }
 
-.announcement-item.type-urgent {
+.announcement-item.type-urgent,
+.announcement-item.type-service-canceled {
   border-left-color: #b42318;
   background: #fff9f8;
   border-color: #f3c4be;
@@ -707,7 +724,8 @@ button, input, textarea, select {
   border-radius: var(--radius-pill);
 }
 
-.announcement-item.type-urgent .announcement-badge {
+.announcement-item.type-urgent .announcement-badge,
+.announcement-item.type-service-canceled .announcement-badge {
   color: #912018;
   background: #fee4e2;
 }
@@ -916,6 +934,12 @@ button, input, textarea, select {
   background: #e4f1f8;
   color: #143a52;
   border: 1px solid #b6d6ea;
+}
+
+.service-override-badge.is-service-canceled {
+  background: #fee4e2;
+  color: #912018;
+  border-color: #f3c4be;
 }
 
 /* Content Sections */

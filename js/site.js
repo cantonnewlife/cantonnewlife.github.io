@@ -279,9 +279,15 @@ window.ChurchSite = (function () {
     return parseNaiveInEastern(trimmed, endOfDayFallback);
   }
 
+  function isServiceCanceled(item) {
+    return Boolean(item && item.type === 'service-time' && (item.schedule?.canceled || item.canceled));
+  }
+
   function getAnnouncementTitle(item) {
     if (!item) return 'Announcement';
-    if (item.type === 'service-time') return 'Service Time Change';
+    if (item.type === 'service-time') {
+      return isServiceCanceled(item) ? 'Service Canceled' : 'Service Time Change';
+    }
     return (item.title && item.title.trim()) || 'Announcement';
   }
 
@@ -355,9 +361,9 @@ window.ChurchSite = (function () {
   }
 
   function compareAnnouncements(a, b) {
-    // Urgent items always first; all other types (service-time, event, notice) have equal weight
-    const tierA = a.type === 'urgent' ? 0 : 1;
-    const tierB = b.type === 'urgent' ? 0 : 1;
+    // Urgent items and Service Cancellations always appear first; all other items have equal weight
+    const tierA = a.type === 'urgent' || isServiceCanceled(a) ? 0 : 1;
+    const tierB = b.type === 'urgent' || isServiceCanceled(b) ? 0 : 1;
     if (tierA !== tierB) return tierA - tierB;
 
     // Tiebreaker: earlier scheduled date/time comes first (left-to-right in banner, top-to-bottom in notifications)
@@ -374,7 +380,8 @@ window.ChurchSite = (function () {
       return item?.effectiveDate || '';
     }
 
-    const hasTime = sched.mode === 'date_and_time' || (Boolean(sched.dateTime) && sched.mode !== 'date_only');
+    const canceled = isServiceCanceled(item);
+    const hasTime = !canceled && (sched.mode === 'date_and_time' || (Boolean(sched.dateTime) && sched.mode !== 'date_only'));
 
     if (hasTime && sched.dateTime) {
       const dt = parseTimestamp(sched.dateTime, false);
@@ -439,7 +446,9 @@ window.ChurchSite = (function () {
 
   function renderAnnouncementCardHtml(item, { dismissible = true } = {}) {
     const key = getAnnouncementKey(item);
-    const typeClass = `type-${escapeHtml(item.type || 'notice')}`;
+    const typeClass = isServiceCanceled(item)
+      ? 'type-service-canceled'
+      : `type-${escapeHtml(item.type || 'notice')}`;
     const displayTitle = getAnnouncementTitle(item);
     const displayDate = formatScheduleDisplay(item);
     const dismissBtn = dismissible
@@ -633,7 +642,18 @@ window.ChurchSite = (function () {
   function formatServiceTimeShortLabel(item) {
     if (!item) return '';
     const sched = item.schedule;
+    const canceled = isServiceCanceled(item);
     if (sched && typeof sched === 'object' && sched.mode !== 'none') {
+      if (canceled) {
+        const datePart = getScheduleDatePart(sched);
+        if (datePart) {
+          const dt = new Date(`${datePart}T12:00:00Z`);
+          if (!Number.isNaN(dt.getTime())) {
+            return formatShortMonthDay(dt, 'UTC');
+          }
+        }
+        return '';
+      }
       const hasTime = sched.mode === 'date_and_time' || (Boolean(sched.dateTime) && sched.mode !== 'date_only');
       if (hasTime && sched.dateTime) {
         const dt = parseTimestamp(sched.dateTime, false);
@@ -674,20 +694,30 @@ window.ChurchSite = (function () {
 
   function applyServiceTimeOverride(closestChange, now = new Date()) {
     if (!closestChange) return;
+    const canceled = isServiceCanceled(closestChange);
     const shortLabel = formatServiceTimeShortLabel(closestChange);
-    if (!shortLabel) return;
+    if (!shortLabel && !canceled) return;
 
-    // 1. Update Sunday Service card badge (index.html) for the closest active service-time change
+    const cardText = canceled
+      ? (shortLabel ? `Canceled on ${shortLabel}` : 'Service Canceled')
+      : `Schedule Update: ${shortLabel}`;
+    const pillTag = canceled ? 'Canceled' : 'Updated';
+    const pillText = canceled ? (shortLabel || 'Service') : shortLabel;
+    const fullDescription = canceled
+      ? (shortLabel ? `Service Canceled on ${shortLabel}` : 'Service Canceled')
+      : `Service Time Change: ${shortLabel}`;
+
+    // 1. Update Sunday Service card badge (index.html) for the closest active service-time change/cancellation
     document.querySelectorAll('[data-service-override]').forEach((slot) => {
-      slot.textContent = `Schedule Update: ${shortLabel}`;
+      slot.textContent = cardText;
+      slot.classList.toggle('is-service-canceled', canceled);
       slot.hidden = false;
     });
 
-    // 2. Update header & mobile menu service time pills ONLY when this change is for the next service
-    //    (from Monday 12:00 AM Eastern Time before the service change date through the end of that date)
+    // 2. Update header & mobile menu service time pills ONLY when this change/cancellation is for the next service
+    //    (from Monday 12:00 AM Eastern Time before the service date through the end of that date)
     if (!isServiceTimeInNextServiceWindow(closestChange, now)) return;
 
-    const fullDescription = `Service Time Change: ${shortLabel}`;
     document.querySelectorAll('.nav-cta').forEach((cta) => {
       const defaultSpan = cta.querySelector('[data-site="church.service.shortLabel"]');
       if (defaultSpan) defaultSpan.hidden = true;
@@ -698,8 +728,9 @@ window.ChurchSite = (function () {
         overrideSpan.className = 'nav-cta-override';
         cta.appendChild(overrideSpan);
       }
-      overrideSpan.innerHTML = `<span class="nav-cta-tag">Updated</span><span>${escapeHtml(shortLabel)}</span>`;
+      overrideSpan.innerHTML = `<span class="nav-cta-tag">${pillTag}</span><span>${escapeHtml(pillText)}</span>`;
       cta.classList.add('has-service-override');
+      cta.classList.toggle('is-service-canceled', canceled);
       cta.setAttribute('title', fullDescription);
       cta.setAttribute('aria-label', fullDescription);
     });
@@ -711,7 +742,8 @@ window.ChurchSite = (function () {
         badge.className = 'service-override-badge mobile-service-override';
         pill.appendChild(badge);
       }
-      badge.textContent = `Schedule Update: ${shortLabel}`;
+      badge.textContent = cardText;
+      badge.classList.toggle('is-service-canceled', canceled);
       pill.classList.add('has-service-override');
     });
   }

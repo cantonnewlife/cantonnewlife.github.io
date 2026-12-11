@@ -178,9 +178,9 @@ collections:
         file: data/announcements.json
         format: json
         description: >-
-          Add Urgent alerts, Service Time Changes, Special Events, or General Notices.
-          Urgent items always appear first; all other items sort together chronologically by their Date & Time.
-          Service Time Changes always display as "Service Time Change" and expire automatically at the end of the service day.
+          Add Urgent alerts, Service Time Changes / Cancellations, Special Events, or General Notices.
+          Urgent alerts and Service Cancellations always appear first; all other items sort together chronologically by their Date/Time.
+          Service Time Changes / Cancellations always display as "Service Time Change" (or "Service Canceled") and expire automatically at the end of the service day.
         fields:
           - name: announcements
             label: Items
@@ -200,14 +200,14 @@ collections:
                   - { name: schedule, label: Date/Time, widget: schedule_picker, include_expiration: true, required: true }
 
               - name: service-time
-                label: Service Time Change
+                label: Service Time Change / Cancellation
                 widget: object
-                summary: "Service Time Change: {{fields.message}}"
+                summary: "Service Change / Cancel: {{fields.message}}"
                 fields:
                   - { name: id, label: ID, widget: uuid }
                   - { name: active, label: Visible on Website, widget: boolean, default: true, hint: Turn off to hide immediately without deleting. }
                   - { name: message, label: Message, widget: text, required: true }
-                  - { name: schedule, label: Date/Time, widget: schedule_picker, include_expiration: false, required: true }
+                  - { name: schedule, label: Date/Time, widget: schedule_picker, include_expiration: false, allow_cancellation: true, required: true }
 
               - name: event
                 label: Special Event
