@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sermons — Canton New Life Presbyterian Church (PCA)</title>
+  <meta name="description" content="Search and read sermons preached at Canton New Life Presbyterian Church by Bible book, keyword, or date range.">
+
+  <!-- Block AI crawlers, scrapers, and search indexing -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="bingbot" content="noindex, nofollow, noarchive">
+  <meta name="tdm-reservation" content="1">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="Canton New Life Presbyterian Church Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="3" x2="12" y2="21"></line>
+            <line x1="6" y1="9" x2="18" y2="9"></line>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title" data-site="church.shortName">Canton New Life</span>
+          <span class="brand-sub" data-site="church.brandSub">Presbyterian Church · PCA</span>
+        </span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Primary">
+        <a class="nav-link" href="./index.html">About</a>
+        <a class="nav-link active" href="./sermons.html" aria-current="page">Sermons</a>
+        <a class="nav-link" href="./give.html" data-giving-nav data-site="giving.navLabel">Give</a>
+        <a class="nav-link" href="./contact.html">Contact</a>
+        <a class="nav-cta" href="./index.html#visit-us">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span data-site="church.service.shortLabel">Sundays 10:30 AM</span>
+        </a>
+      </nav>
+
+      <button
+        type="button"
+        id="menu-toggle"
+        class="menu-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div id="mobile-drawer" class="mobile-drawer">
+      <nav class="mobile-nav-list" aria-label="Mobile navigation">
+        <a class="nav-link" href="./index.html">About</a>
+        <a class="nav-link active" href="./sermons.html" aria-current="page">Sermons</a>
+        <a class="nav-link" href="./give.html" data-giving-nav data-site="giving.navLabel">Give</a>
+        <a class="nav-link" href="./contact.html">Contact</a>
+      </nav>
+      <div class="mobile-service-pill">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>Sunday Worship: <strong data-site="church.service.time">10:30 A.M. – Noon</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Announcements Banner -->
+  <section id="announcements-region" class="announcements-region" aria-label="Upcoming announcements" hidden>
+    <div class="container announcement-banner" id="announcements-list"></div>
+  </section>
+
+  <main id="main-content">
+    <!-- Page Hero -->
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">Preaching the Word of God</span>
+        <h1>Sermons Archive</h1>
+        <p>
+          Explore sermons preached by Pastor Laurence W. Veinott. Search by keyword, select one or more books of the Bible, or choose a date range using the calendar.
+        </p>
+      </div>
+    </section>
+
+    <!-- Filter & Search Panel -->
+    <div class="container">
+      <section class="filter-panel" aria-label="Filter sermons">
+        <div class="filter-row">
+          <!-- Keyword Search -->
+          <div class="field-group">
+            <label class="field-label" for="sermon-search">Keyword Search</label>
+            <div class="input-wrap">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </span>
+              <input
+                type="search"
+                id="sermon-search"
+                class="control-input has-icon"
+                placeholder="Search titles, verses, or keywords…"
+                autocomplete="off"
+              >
+              <button type="button" id="clear-search-btn" class="input-clear-btn" aria-label="Clear keyword search" hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bible Books Multi-Select -->
+          <div class="field-group" id="books-field">
+            <span class="field-label">Books of the Bible</span>
+            <button
+              type="button"
+              id="books-trigger"
+              class="control-trigger"
+              aria-expanded="false"
+              aria-controls="books-popover"
+            >
+              <span class="trigger-left">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+                <span class="trigger-text" id="books-trigger-label">All Books</span>
+              </span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <div id="books-popover" class="popover-panel books-popover" role="dialog" aria-label="Select Books of the Bible" hidden>
+              <div class="popover-header">
+                <div class="segmented" role="group" aria-label="Testament filter">
+                  <button type="button" class="active" data-testament="all" aria-pressed="true">All</button>
+                  <button type="button" data-testament="ot" aria-pressed="false">Old Testament</button>
+                  <button type="button" data-testament="nt" aria-pressed="false">New Testament</button>
+                </div>
+                <div class="segmented" role="group" aria-label="Book order">
+                  <button type="button" class="active" data-book-sort="canonical" aria-pressed="true">Biblical</button>
+                  <button type="button" data-book-sort="alpha" aria-pressed="false">A–Z</button>
+                </div>
+              </div>
+
+              <input
+                type="search"
+                id="book-filter-input"
+                class="book-filter-input"
+                placeholder="Filter book list (e.g., Genesis, Romans)…"
+                aria-label="Filter Bible book list"
+              >
+
+              <div id="books-grid" class="books-grid">
+                <p style="font-size: 0.88rem; color: var(--color-ink-muted); grid-column: 1 / -1;">Loading Bible books…</p>
+              </div>
+
+              <div class="popover-footer">
+                <button type="button" id="clear-books-btn" class="btn btn-outline btn-sm">Clear Books</button>
+                <button type="button" id="apply-books-btn" class="btn btn-primary btn-sm">Done</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Calendar Date Range Picker -->
+          <div class="field-group" id="date-field">
+            <span class="field-label">Date Range</span>
+            <button
+              type="button"
+              id="date-trigger"
+              class="control-trigger"
+              aria-expanded="false"
+              aria-controls="calendar-popover"
+            >
+              <span class="trigger-left">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span class="trigger-text" id="date-trigger-label">Any Date</span>
+              </span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <div id="calendar-popover" class="popover-panel calendar-popover" role="dialog" aria-label="Select date range" hidden>
+              <div id="calendar-instruction" class="calendar-instruction">
+                <strong>Step 1:</strong> Click a date to set the <strong>From</strong> date.
+              </div>
+
+              <div class="calendar-nav">
+                <button type="button" id="cal-prev-btn" class="cal-nav-btn" aria-label="Previous month">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                </button>
+                <div class="cal-selects">
+                  <select id="cal-month-select" aria-label="Select month"></select>
+                  <select id="cal-year-select" aria-label="Select year"></select>
+                </div>
+                <button type="button" id="cal-next-btn" class="cal-nav-btn" aria-label="Next month">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+              </div>
+              <div id="calendar-days" class="calendar-days"></div>
+
+              <div class="cal-presets">
+                <button type="button" class="cal-preset-btn" data-preset="90d">Past 3 Months</button>
+                <button type="button" class="cal-preset-btn" data-preset="1y">Past Year</button>
+                <button type="button" class="cal-preset-btn" data-preset="this-year">This Year</button>
+                <button type="button" class="cal-preset-btn" data-preset="clear">Clear</button>
+              </div>
+
+              <div class="popover-footer">
+                <button type="button" id="cal-clear-btn" class="btn btn-outline btn-sm">Reset Dates</button>
+                <button type="button" id="cal-done-btn" class="btn btn-primary btn-sm">Apply</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sort Order -->
+          <div class="field-group">
+            <label class="field-label" for="sermon-sort">Sort</label>
+            <select id="sermon-sort" class="control-select">
+              <option value="desc" selected>Newest First</option>
+              <option value="asc">Oldest First</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Active Filter Chips -->
+        <div id="active-filters" class="active-filters" hidden></div>
+      </section>
+
+      <!-- Results Toolbar -->
+      <div class="results-toolbar">
+        <div id="results-count" class="results-count" aria-live="polite">Loading sermons…</div>
+        <div id="archive-status" style="font-size: 0.84rem; color: var(--color-ink-muted);">
+          Sermons archive
+        </div>
+      </div>
+
+      <!-- Sermons List Grid -->
+      <section id="sermons-container" class="sermons-grid" aria-live="polite" aria-label="Sermon list"></section>
+
+      <!-- Pagination -->
+      <nav id="pagination" class="pagination" aria-label="Sermons pagination"></nav>
+    </div>
+  </main>
+
+  <!-- Sermon Reader Modal -->
+  <div id="sermon-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reader-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-topbar">
+        <div class="modal-tools">
+          <button type="button" id="font-dec-btn" class="icon-tool-btn" aria-label="Decrease text size" title="Smaller text">A−</button>
+          <button type="button" id="font-inc-btn" class="icon-tool-btn" aria-label="Increase text size" title="Larger text">A+</button>
+          <button type="button" id="fullscreen-btn" class="icon-tool-btn" aria-pressed="false" aria-label="Toggle fullscreen reading mode" title="Fullscreen reading">
+            <svg id="fullscreen-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            <span id="fullscreen-label">Fullscreen</span>
+          </button>
+          <button type="button" id="copy-link-btn" class="icon-tool-btn" title="Copy shareable sermon link">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span id="copy-link-label">Copy Link</span>
+          </button>
+          <button type="button" id="print-sermon-btn" class="icon-tool-btn" title="Print sermon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            Print
+          </button>
+        </div>
+
+        <button type="button" id="close-modal-btn" class="icon-tool-btn" aria-label="Close sermon reader">
+          Close ✕
+        </button>
+      </div>
+
+      <article class="modal-body" id="modal-body">
+        <div id="reader-meta" class="reader-meta"></div>
+        <h2 id="reader-title" class="reader-title"></h2>
+        <div id="reader-byline" class="reader-byline"></div>
+        <div id="reader-prose" class="reader-prose"></div>
+        <div class="reader-footer-note">
+          <span>Preached at <span data-site="church.name">Canton New Life Presbyterian Church</span></span>
+          <span>Archive hosted on Canton New Life</span>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand" data-site="church.name">Canton New Life Presbyterian Church</div>
+          <p style="font-size: 0.92rem; max-width: 360px; margin-bottom: 10px;">
+            A congregation of the <span data-site="church.denomination">Presbyterian Church in America (PCA)</span>, faithfully serving the North Country of New York.
+          </p>
+          <p style="font-size: 0.88rem; margin-bottom: 0;">
+            <span data-site-address="full">155 State Highway 310, Canton, NY 13617</span><br>
+            <span data-site="church.service.day">Sunday</span> Worship: <span data-site="church.service.time">10:30 A.M. – Noon</span>
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-heading">Explore</div>
+          <ul class="footer-links">
+            <li><a href="./index.html">About &amp; Worship Info</a></li>
+            <li><a href="./sermons.html">Sermons Archive</a></li>
+            <li data-giving-nav><a href="./give.html">Give Online (Zeffy)</a></li>
+            <li><a href="./contact.html">Contact Us</a></li>
+            <li><a href="./index.html#visit-us">Directions &amp; Map</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-heading">Affiliation &amp; Standards</div>
+          <ul class="footer-links">
+            <li><a href="https://pcanet.org/" target="_blank" rel="noopener noreferrer">Presbyterian Church in America</a></li>
+            <li><a href="https://www.pcaac.org/bco/westminster-confession/" target="_blank" rel="noopener noreferrer">Westminster Confession of Faith</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; <span id="footer-year"></span> Canton New Life Presbyterian Church (PCA). All rights reserved.</span>
+        <span>Canton, New York · Website created with assistance from Google Gemini</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./js/markdown.js"></script>
+  <script src="./js/site.js"></script>
+  <script src="./js/sermons.js"></script>
+</body>
+</html>

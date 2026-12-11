@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — Canton New Life Presbyterian Church (PCA)</title>
+  <meta name="description" content="Contact Pastor Laurence W. Veinott and Canton New Life Presbyterian Church in Canton, NY.">
+
+  <!-- Block AI crawlers, scrapers, and search indexing -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="bingbot" content="noindex, nofollow, noarchive">
+  <meta name="tdm-reservation" content="1">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="Canton New Life Presbyterian Church Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="3" x2="12" y2="21"></line>
+            <line x1="6" y1="9" x2="18" y2="9"></line>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title" data-site="church.shortName">Canton New Life</span>
+          <span class="brand-sub" data-site="church.brandSub">Presbyterian Church · PCA</span>
+        </span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Primary">
+        <a class="nav-link" href="./index.html">About</a>
+        <a class="nav-link" href="./sermons.html">Sermons</a>
+        <a class="nav-link" href="./give.html" data-giving-nav data-site="giving.navLabel">Give</a>
+        <a class="nav-link active" href="./contact.html" aria-current="page">Contact</a>
+        <a class="nav-cta" href="./index.html#visit-us">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span data-site="church.service.shortLabel">Sundays 10:30 AM</span>
+        </a>
+      </nav>
+
+      <button
+        type="button"
+        id="menu-toggle"
+        class="menu-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div id="mobile-drawer" class="mobile-drawer">
+      <nav class="mobile-nav-list" aria-label="Mobile navigation">
+        <a class="nav-link" href="./index.html">About</a>
+        <a class="nav-link" href="./sermons.html">Sermons</a>
+        <a class="nav-link" href="./give.html" data-giving-nav data-site="giving.navLabel">Give</a>
+        <a class="nav-link active" href="./contact.html" aria-current="page">Contact</a>
+      </nav>
+      <div class="mobile-service-pill">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>Sunday Worship: <strong data-site="church.service.time">10:30 A.M. – Noon</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Announcements Banner -->
+  <section id="announcements-region" class="announcements-region" aria-label="Upcoming announcements" hidden>
+    <div class="container announcement-banner" id="announcements-list"></div>
+  </section>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">Get In Touch</span>
+        <h1>Contact Us</h1>
+        <p>
+          Have a question about Sunday worship, our beliefs, or a prayer request? Send a message directly to <span data-site="pastor.displayName">our pastor</span> below.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="contact-grid">
+          <!-- Contact Form Card -->
+          <div class="form-card">
+            <h2>Send a Message</h2>
+            <p class="form-intro">
+              Messages submitted here are delivered directly to <span data-site="pastor.displayName">our pastor</span>'s inbox. Please provide either your email address or phone number so we can reply.
+            </p>
+
+            <div id="form-status" class="form-alert" role="status" aria-live="polite" hidden></div>
+
+            <form id="contact-form" class="form-stack" novalidate>
+              <!-- Decoy honeypot fields (hidden from real visitors, trap automated bots) -->
+              <div class="hp-field" aria-hidden="true">
+                <label for="company-website">Leave this field blank</label>
+                <input type="text" id="company-website" name="company_website" tabindex="-1" autocomplete="off">
+                <label for="confirm-email-copy">Do not check</label>
+                <input type="checkbox" id="confirm-email-copy" name="confirm_email_copy" tabindex="-1">
+              </div>
+
+              <!-- Name -->
+              <div>
+                <label class="form-label" for="contact-name">
+                  Your Name <span class="required-star" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="contact-name"
+                  name="name"
+                  class="form-input"
+                  placeholder="Jane Doe"
+                  autocomplete="name"
+                  aria-describedby="error-name"
+                  required
+                >
+                <div id="error-name" class="field-error" hidden></div>
+              </div>
+
+              <!-- Email OR Phone (at least one required) -->
+              <div id="reach-back-group" class="reach-back-group">
+                <div class="reach-back-header">
+                  <span class="reach-back-title">How can we reach back to you?</span>
+                  <span class="reach-back-badge">At least one required *</span>
+                </div>
+
+                <div class="two-col-inputs">
+                  <div>
+                    <label class="form-label" for="contact-email">Email Address</label>
+                    <input
+                      type="email"
+                      id="contact-email"
+                      name="email"
+                      class="form-input"
+                      placeholder="you@example.com"
+                      autocomplete="email"
+                      aria-describedby="error-email error-reach-back"
+                    >
+                    <div id="error-email" class="field-error" hidden></div>
+                  </div>
+
+                  <div>
+                    <label class="form-label" for="contact-phone">Phone Number</label>
+                    <input
+                      type="tel"
+                      id="contact-phone"
+                      name="phone"
+                      class="form-input"
+                      placeholder="(315) 555-0199"
+                      autocomplete="tel"
+                      aria-describedby="error-phone error-reach-back"
+                    >
+                    <div id="error-phone" class="field-error" hidden></div>
+                  </div>
+                </div>
+
+                <div id="error-reach-back" class="field-error" hidden></div>
+              </div>
+
+              <!-- Message -->
+              <div>
+                <label class="form-label" for="contact-message">
+                  Message <span class="required-star" aria-hidden="true">*</span>
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  class="form-textarea"
+                  placeholder="How can we help or pray for you?"
+                  aria-describedby="error-message"
+                  required
+                ></textarea>
+                <div id="error-message" class="field-error" hidden></div>
+              </div>
+
+              <!-- Multi-Layer Anti-AI & Human Verification -->
+              <div class="verify-box" id="verify-box">
+                <div class="verify-header">
+                  <span class="field-label" style="color: var(--color-pine-900);">Human Verification</span>
+                  <span id="pow-badge" class="pow-badge">Preparing check…</span>
+                </div>
+
+                <!-- Step 1: Visual Canvas Code (no plaintext in DOM) -->
+                <div>
+                  <label class="form-label" for="captcha-input" style="font-size: 0.84rem; margin-bottom: 8px;">
+                    1. Type the 5-character code shown below <span class="required-star" aria-hidden="true">*</span>
+                  </label>
+                  <div class="captcha-row">
+                    <div class="captcha-canvas-wrap">
+                      <canvas
+                        id="captcha-canvas"
+                        class="captcha-canvas"
+                        width="196"
+                        height="54"
+                        role="img"
+                        aria-label="Visual verification code image"
+                      ></canvas>
+                      <button
+                        type="button"
+                        id="audio-challenge-btn"
+                        class="captcha-refresh-btn"
+                        aria-label="Listen to the verification code spoken aloud"
+                        title="Listen to code"
+                      >
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        id="refresh-challenge-btn"
+                        class="captcha-refresh-btn"
+                        aria-label="Generate a new verification code"
+                        title="New code"
+                      >
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="23 4 23 10 17 10"></polyline>
+                          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                        </svg>
+                      </button>
+                    </div>
+
+                    <div class="captcha-input-wrap">
+                      <input
+                        type="text"
+                        id="captcha-input"
+                        name="captcha_code"
+                        class="verify-input"
+                        placeholder="Enter 5 characters"
+                        maxlength="5"
+                        autocomplete="off"
+                        spellcheck="false"
+                        aria-describedby="error-captcha"
+                        required
+                      >
+                    </div>
+                  </div>
+                  <div id="error-captcha" class="field-error" hidden></div>
+                </div>
+
+                <!-- Step 2: Slide to Verify Human Gesture -->
+                <div>
+                  <span class="form-label" style="font-size: 0.84rem; margin-bottom: 8px;">
+                    2. Slide to confirm you're human <span class="required-star" aria-hidden="true">*</span>
+                  </span>
+                  <div id="slider-verify" class="slider-verify">
+                    <div id="slider-fill" class="slider-fill"></div>
+                    <span id="slider-label" class="slider-label">Slide handle all the way right →</span>
+                    <button
+                      type="button"
+                      id="slider-thumb"
+                      class="slider-thumb"
+                      role="slider"
+                      aria-label="Slide right to verify you are human (keyboard users: press Right Arrow repeatedly)"
+                      aria-describedby="error-slider"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      aria-valuenow="0"
+                    >
+                      <svg id="slider-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                      </svg>
+                    </button>
+                  </div>
+                  <div id="error-slider" class="field-error" hidden></div>
+                </div>
+
+                <div id="error-verify" class="field-error" hidden></div>
+                <!-- Optional Cloudflare Turnstile container (auto-activates when turnstileSiteKey is configured) -->
+                <div id="turnstile-container"></div>
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;">
+                <button type="submit" id="submit-btn" class="btn btn-primary">
+                  Send Message to Pastor Larry
+                </button>
+                <span class="form-note">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  </svg>
+                  Protected against automated spam
+                </span>
+              </div>
+            </form>
+          </div>
+
+          <!-- Direct Contact Sidebar -->
+          <aside class="sidebar-stack">
+            <div class="info-card">
+              <span class="eyebrow">Direct Information</span>
+              <h3 data-site="pastor.displayName">Pastor Larry Veinott</h3>
+              <ul class="detail-list">
+                <li>
+                  <span class="detail-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                  </span>
+                  <div>
+                    <span class="detail-label">Pastor's Phone</span>
+                    <a class="obfuscated-link" data-contact="pastor-phone" href="#contact-form">Enable JavaScript to view</a>
+                  </div>
+                </li>
+                <li>
+                  <span class="detail-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                      <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                  </span>
+                  <div>
+                    <span class="detail-label">Pastor's Email</span>
+                    <a class="obfuscated-link" data-contact="pastor-email" href="#contact-form">Use form to email</a>
+                  </div>
+                </li>
+                <li>
+                  <span class="detail-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                  </span>
+                  <div>
+                    <span class="detail-label" data-site="church.phoneNote">Church Answering Machine</span>
+                    <a class="obfuscated-link" data-contact="church-phone" href="#contact-form">Enable JavaScript to view</a>
+                  </div>
+                </li>
+                <li>
+                  <span class="detail-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                      <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                  </span>
+                  <div>
+                    <span class="detail-label">Church Address</span>
+                    <span data-site="church.address.street">155 State Highway 310</span><br>
+                    <span data-site="church.address.cityStateZip">Canton, NY 13617</span>
+                  </div>
+                </li>
+              </ul>
+              <div style="margin-top: 20px;">
+                <a class="btn btn-outline btn-sm" href="./index.html#visit-us">View Map &amp; Directions</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand" data-site="church.name">Canton New Life Presbyterian Church</div>
+          <p style="font-size: 0.92rem; max-width: 360px; margin-bottom: 10px;">
+            A congregation of the <span data-site="church.denomination">Presbyterian Church in America (PCA)</span>, faithfully serving the North Country of New York.
+          </p>
+          <p style="font-size: 0.88rem; margin-bottom: 0;">
+            <span data-site-address="full">155 State Highway 310, Canton, NY 13617</span><br>
+            <span data-site="church.service.day">Sunday</span> Worship: <span data-site="church.service.time">10:30 A.M. – Noon</span>
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-heading">Explore</div>
+          <ul class="footer-links">
+            <li><a href="./index.html">About &amp; Worship Info</a></li>
+            <li><a href="./sermons.html">Sermons Archive</a></li>
+            <li data-giving-nav><a href="./give.html">Give Online (Zeffy)</a></li>
+            <li><a href="./contact.html">Contact Us</a></li>
+            <li><a href="./index.html#visit-us">Directions &amp; Map</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-heading">Affiliation &amp; Standards</div>
+          <ul class="footer-links">
+            <li><a href="https://pcanet.org/" target="_blank" rel="noopener noreferrer">Presbyterian Church in America</a></li>
+            <li><a href="https://www.pcaac.org/bco/westminster-confession/" target="_blank" rel="noopener noreferrer">Westminster Confession of Faith</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; <span id="footer-year"></span> Canton New Life Presbyterian Church (PCA). All rights reserved.</span>
+        <span>Canton, New York · Website created with assistance from Google Gemini</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./js/site.js"></script>
+  <script src="./js/contact.js"></script>
+</body>
+</html>

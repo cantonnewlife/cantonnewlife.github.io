@@ -1,0 +1,362 @@
+# Sveltia CMS Configuration for Canton New Life Presbyterian Church
+# Access control is enforced directly by GitHub: ONLY invited repository
+# collaborators with Write access can sign in and publish changes.
+
+backend:
+  name: github
+  repo: cantonnewlife/cantonnewlife.github.io
+  branch: main
+  # Optional (recommended for 1-click "Sign in with GitHub" on github.io):
+  # Deploy admin/oauth-worker/worker.js to a free Cloudflare Worker and uncomment:
+  # base_url: https://church-cms-auth.YOUR_SUBDOMAIN.workers.dev
+
+site_url: https://cantonnewlife.github.io
+display_url: https://cantonnewlife.github.io
+media_folder: assets/images
+public_folder: /assets/images
+
+collections:
+  # =========================================================================
+  # 1. Sermons (WYSIWYG Rich Text Editor, individual Markdown files)
+  # =========================================================================
+  - name: sermons
+    label: Sermons
+    label_singular: Sermon
+    folder: content/sermons
+    create: true
+    delete: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{date}} — {{title}}"
+    sortable_fields: ["date", "title", "preacher"]
+    view_groups:
+      - label: Year
+        field: date
+        pattern: "\\d{4}"
+    description: >-
+      Write, edit, or delete sermons using the WYSIWYG editor below.
+      After publishing, GitHub Actions automatically updates the website's sermon archive index within ~30 seconds.
+    fields:
+      - name: title
+        label: Sermon Title / Scripture Passage
+        widget: string
+        required: true
+        hint: "Example: Matthew 2:13(2) or Genesis 50:22-26"
+      - name: date
+        label: Date Preached
+        widget: datetime
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        format: "YYYY-MM-DD"
+        required: true
+        hint: The date displayed on the Sermons page (e.g., Sunday's date).
+      - name: publishAt
+        label: Scheduled Publish Date & Time (Optional)
+        widget: datetime
+        picker_utc: false
+        required: false
+        hint: >-
+          Leave blank to publish immediately (unless marked as Draft).
+          If set to a future date & time (Eastern Time), the sermon stays completely
+          hidden from visitors until this date and time passes.
+      - name: preacher
+        label: Preacher
+        widget: string
+        default: "Laurence W. Veinott"
+        required: true
+      - name: books
+        label: Books of the Bible
+        widget: select
+        multiple: true
+        required: false
+        hint: Select one or more Bible books covered in this sermon.
+        options:
+          - Genesis
+          - Exodus
+          - Leviticus
+          - Numbers
+          - Deuteronomy
+          - Joshua
+          - Judges
+          - Ruth
+          - 1 Samuel
+          - 2 Samuel
+          - 1 Kings
+          - 2 Kings
+          - 1 Chronicles
+          - 2 Chronicles
+          - Ezra
+          - Nehemiah
+          - Esther
+          - Job
+          - Psalms
+          - Proverbs
+          - Ecclesiastes
+          - Song of Solomon
+          - Isaiah
+          - Jeremiah
+          - Lamentations
+          - Ezekiel
+          - Daniel
+          - Hosea
+          - Joel
+          - Amos
+          - Obadiah
+          - Jonah
+          - Micah
+          - Nahum
+          - Habakkuk
+          - Zephaniah
+          - Haggai
+          - Zechariah
+          - Malachi
+          - Matthew
+          - Mark
+          - Luke
+          - John
+          - Acts
+          - Romans
+          - 1 Corinthians
+          - 2 Corinthians
+          - Galatians
+          - Ephesians
+          - Philippians
+          - Colossians
+          - 1 Thessalonians
+          - 2 Thessalonians
+          - 1 Timothy
+          - 2 Timothy
+          - Titus
+          - Philemon
+          - Hebrews
+          - James
+          - 1 Peter
+          - 2 Peter
+          - 1 John
+          - 2 John
+          - 3 John
+          - Jude
+          - Revelation
+      - name: excerpt
+        label: Short Summary (Optional)
+        widget: text
+        required: false
+        hint: Leave blank to automatically generate a clean summary from the opening of the sermon.
+      - name: draft
+        label: Save as Draft (Hide from Website)
+        widget: boolean
+        default: false
+        required: false
+        hint: Draft sermons are never published or shown to website visitors.
+      - name: body
+        label: Sermon Text
+        widget: markdown
+        required: true
+        modes: ["rich_text", "raw"]
+        hint: >-
+          Tip: You can copy and paste directly from Apple Pages, Microsoft Word,
+          or Google Docs into the Rich Text editor to keep headings, bold, italics,
+          blockquotes, and lists.
+        buttons:
+          - bold
+          - italic
+          - heading-two
+          - heading-three
+          - quote
+          - bulleted-list
+          - numbered-list
+          - link
+
+  # =========================================================================
+  # 2. Announcements, About Intro & Church Info
+  # =========================================================================
+  - name: church_pages
+    label: Church Pages & Settings
+    description: Edit the About introduction, upcoming service announcements, service times, and pastor/contact details.
+    files:
+      - name: announcements
+        label: Upcoming Service Announcements
+        file: data/announcements.json
+        format: json
+        description: >-
+          Post service time changes, weather notices, or special upcoming services.
+          Announcements automatically disappear at their Expiration Date & Time and
+          are permanently deleted from data/announcements.json by GitHub Actions.
+        fields:
+          - name: announcements
+            label: Announcements
+            label_singular: Announcement
+            widget: list
+            summary: "{{fields.title}} (Expires: {{fields.expiresAt}})"
+            fields:
+              - name: id
+                label: Announcement ID
+                widget: uuid
+              - name: active
+                label: Visible on Website
+                widget: boolean
+                default: true
+                hint: Turn off to hide immediately without deleting.
+              - name: type
+                label: Announcement Style
+                widget: select
+                default: schedule-change
+                options:
+                  - { label: "Service Time Change / Urgent", value: "schedule-change" }
+                  - { label: "Special Event", value: "event" }
+                  - { label: "General Notice", value: "notice" }
+              - name: badge
+                label: Badge Label
+                widget: string
+                default: Upcoming Service Notice
+                hint: Short tag shown at top of the banner (e.g., Service Time Change, Weather Notice).
+              - name: title
+                label: Title
+                widget: string
+                required: true
+              - name: message
+                label: Message
+                widget: text
+                required: true
+              - name: effectiveDate
+                label: Event / Service Date (Display Text)
+                widget: string
+                required: false
+                hint: Optional human-readable date shown beside the badge (e.g., Sunday, Dec 20 at 11:00 A.M.).
+              - name: overrideServiceTime
+                label: Temporary Service Time Override
+                widget: string
+                required: false
+                hint: Optional. If filled (e.g., "11:00 A.M. this Sunday"), adds an alert badge next to the Sunday service time.
+              - name: startsAt
+                label: Start Showing At (Optional)
+                widget: datetime
+                required: false
+                picker_utc: false
+                hint: Leave blank to show immediately, or choose a future date/time to schedule it ahead.
+              - name: expiresAt
+                label: Expiration Date & Time (Auto-Delete)
+                widget: datetime
+                required: true
+                picker_utc: false
+                hint: Required. Hidden at this exact time and automatically deleted from the data file by GitHub Actions.
+
+      - name: about_intro
+        label: About / Church Introduction (WYSIWYG)
+        file: content/about.md
+        description: Edit the main "Who Is New Life?" church introduction using the rich-text WYSIWYG editor.
+        fields:
+          - name: eyebrow
+            label: Section Label
+            widget: string
+            default: "Who Is New Life?"
+          - name: heading
+            label: Main Heading
+            widget: string
+            default: "Rooted in Scripture, Serving the North Country"
+          - name: body
+            label: Introduction Content
+            widget: markdown
+            modes: ["rich_text", "raw"]
+            buttons:
+              - bold
+              - italic
+              - heading-three
+              - quote
+              - bulleted-list
+              - numbered-list
+              - link
+
+      - name: site_config
+        label: Church, Service & Pastor Info
+        file: data/site-config.json
+        format: json
+        description: Update church details, Sunday service times, pastor contact info, and Contact Form settings.
+        fields:
+          - name: church
+            label: Church Information
+            widget: object
+            fields:
+              - { name: name, label: Full Church Name, widget: string }
+              - { name: shortName, label: Short Header Name, widget: string }
+              - { name: brandSub, label: Header Subtitle, widget: string }
+              - { name: tagline, label: Hero Introduction Tagline, widget: text }
+              - { name: denomination, label: Denomination, widget: string }
+              - { name: denominationUrl, label: Denomination Website URL, widget: string }
+              - { name: confessionUrl, label: Confession of Faith URL, widget: string }
+              - name: address
+                label: Church Address & Map
+                widget: object
+                fields:
+                  - { name: street, label: Street Address, widget: string }
+                  - { name: cityStateZip, label: City, State, ZIP, widget: string }
+                  - { name: directionsNote, label: Directions Intro Note, widget: text }
+              - { name: phone, label: Church Phone Number, widget: string }
+              - { name: phoneNote, label: Church Phone Note, widget: string }
+              - name: service
+                label: Regular Service Times
+                widget: object
+                fields:
+                  - { name: day, label: Worship Day, widget: string }
+                  - { name: time, label: Service Time, widget: string }
+                  - { name: shortLabel, label: Header Pill Label, widget: string }
+
+          - name: pastor
+            label: Pastor Information
+            widget: object
+            fields:
+              - { name: displayName, label: Display Name (e.g., Pastor Larry Veinott), widget: string }
+              - { name: bio, label: Short Bio, widget: text }
+              - { name: phone, label: Pastor's Phone, widget: string }
+              - { name: email, label: Pastor's Email, widget: string }
+
+          - name: sermons
+            label: Sermons Archive Display
+            widget: object
+            collapsed: true
+            fields:
+              - { name: perPage, label: Sermons Per Page, widget: number, value_type: int, min: 6, max: 30 }
+
+          - name: giving
+            label: Online Giving (Zeffy)
+            widget: object
+            collapsed: false
+            fields:
+              - name: enabled
+                label: Show Online Giving Links
+                widget: boolean
+                default: true
+                hint: Turn off to hide the Give button and links across the site.
+              - { name: navLabel, label: Navigation Label, widget: string, default: "Give" }
+              - { name: heading, label: Give Page Heading, widget: string }
+              - { name: subtitle, label: Give Page Subtitle, widget: text }
+              - { name: intro, label: Giving Introduction, widget: text }
+              - { name: scriptureQuote, label: Scripture Quote, widget: text, required: false }
+              - { name: scriptureReference, label: Scripture Reference, widget: string, required: false }
+              - name: zeffyUrl
+                label: Zeffy Donation Page URL
+                widget: string
+                hint: "Paste your live Zeffy donation form URL (e.g., https://www.zeffy.com/en-US/donation-form/...)."
+              - name: zeffyEmbedUrl
+                label: Zeffy Embed URL (Optional)
+                widget: string
+                required: false
+                hint: "Optional. Paste your Zeffy iframe embed URL (https://www.zeffy.com/embed/donation-form/...) to embed the donation form directly inside the Give page."
+              - { name: buttonLabel, label: Donate Button Label, widget: string, default: "Give Online via Zeffy" }
+              - { name: mailNote, label: Give In Person / By Mail Note, widget: text }
+
+          - name: contactForm
+            label: Contact Form & Anti-Spam Settings
+            widget: object
+            collapsed: true
+            fields:
+              - name: provider
+                label: Form Delivery Provider
+                widget: select
+                options:
+                  - { label: "Prototype Mode (Preview Only)", value: "prototype" }
+                  - { label: "Web3Forms (Recommended Free)", value: "web3forms" }
+                  - { label: "Formspree", value: "formspree" }
+              - { name: web3formsAccessKey, label: Web3Forms Access Key, widget: string, required: false }
+              - { name: endpoint, label: Formspree Endpoint URL, widget: string, required: false }
+              - { name: turnstileSiteKey, label: Cloudflare Turnstile Site Key (Optional), widget: string, required: false }
+              - { name: cooldownSeconds, label: Anti-Spam Cooldown (Seconds), widget: number, value_type: int, default: 45 }

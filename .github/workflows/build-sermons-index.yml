@@ -1,0 +1,48 @@
+name: Build Sermons Index
+
+on:
+  schedule:
+    # Runs every 30 minutes so future-scheduled sermons (publishAt) publish automatically
+    - cron: '*/30 * * * *'
+  push:
+    branches:
+      - main
+    paths:
+      - 'content/sermons/**'
+      - 'scripts/build-sermons-index.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-sermons-index
+  cancel-in-progress: false
+
+jobs:
+  build-index:
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Rebuild data/sermons-index.json and data/sermons-search.json
+        run: node scripts/build-sermons-index.mjs
+
+      - name: Commit updated index files if changed
+        run: |
+          if git diff --quiet data/sermons-index.json data/sermons-search.json; then
+            echo "Sermons index is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/sermons-index.json data/sermons-search.json
+          git commit -m "chore: rebuild sermons index [skip ci]"
+          git push

@@ -1,0 +1,2764 @@
+/* ==========================================================================
+   Canton New Life Presbyterian Church (PCA)
+   Modern Editorial Church Design System
+   ========================================================================== */
+
+:root {
+  /* Palette inspired by New Life's North Country setting & church sign */
+  --color-pine-950: #11221d;
+  --color-pine-900: #1a312a;
+  --color-pine-800: #234239;
+  --color-pine-700: #2f574b;
+  --color-pine-100: #e7f0ec;
+  --color-pine-50: #f3f7f5;
+
+  --color-burgundy-800: #66232b;
+  --color-burgundy-700: #7d2c36;
+  --color-burgundy-100: #f9ecee;
+
+  --color-gold-700: #805c1c;
+  --color-gold-600: #b3883f;
+  --color-gold-100: #fbf4e4;
+
+  --color-bg: #faf8f4;
+  --color-surface: #ffffff;
+  --color-surface-warm: #f2ede3;
+  --color-border: #e3ddd1;
+  --color-border-strong: #cfc7b8;
+
+  --color-ink: #1a2320;
+  --color-ink-secondary: #4c5a55;
+  --color-ink-muted: #55635d;
+
+  --color-error: #b42318;
+  --color-error-bg: #fef3f2;
+  --color-success: #166534;
+  --color-success-bg: #ecfdf3;
+
+  /* Typography */
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Radii & Shadows */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(17, 34, 29, 0.05);
+  --shadow-sm: 0 4px 14px rgba(17, 34, 29, 0.06);
+  --shadow-md: 0 12px 32px rgba(17, 34, 29, 0.09);
+  --shadow-lg: 0 24px 56px rgba(17, 34, 29, 0.16);
+
+  /* Layout */
+  --container-max: 1160px;
+  --header-height: 76px;
+  --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Reset & Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--color-ink);
+  background-color: var(--color-bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: var(--color-pine-800);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color var(--transition);
+}
+
+a:hover {
+  color: var(--color-burgundy-700);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin-top: 0;
+  color: var(--color-pine-950);
+}
+
+p {
+  margin-top: 0;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--color-gold-600);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 12px;
+  z-index: 999;
+  background: var(--color-pine-900);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 16px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ==========================================================================
+   Header & Navigation
+   ========================================================================== */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(250, 248, 244, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-inner {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  position: relative;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--color-pine-950);
+  min-width: 0;
+}
+
+.brand:hover {
+  color: var(--color-pine-950);
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--color-pine-900);
+  color: var(--color-gold-100);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-xs);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.brand-title {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-sub {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  font-weight: 600;
+}
+
+.nav-desktop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.nav-link {
+  text-decoration: none;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--color-ink-secondary);
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  transition: background var(--transition), color var(--transition);
+}
+
+.nav-link:hover {
+  color: var(--color-pine-950);
+  background: var(--color-surface-warm);
+}
+
+.nav-link.active {
+  color: #fff;
+  background: var(--color-pine-900);
+}
+
+.nav-cta {
+  margin-left: 8px;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-pine-900);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all var(--transition);
+}
+
+.nav-cta:hover {
+  border-color: var(--color-pine-900);
+  background: var(--color-pine-50);
+  color: var(--color-pine-950);
+}
+
+.menu-toggle {
+  display: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-pine-950);
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Header Notices Bell & Popover (lookup dismissed announcements anytime) */
+.notices-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.notices-control[hidden] {
+  display: none;
+}
+
+.notices-bell-btn {
+  position: relative;
+  height: 42px;
+  min-width: 42px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-pine-900);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: all var(--transition);
+}
+
+.notices-bell-btn:hover {
+  border-color: var(--color-pine-900);
+  background: var(--color-pine-50);
+}
+
+.notices-bell-btn.has-hidden {
+  border-color: #d9be83;
+  background: var(--color-gold-100);
+  color: var(--color-pine-950);
+}
+
+.notices-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-burgundy-700);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.notices-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 160;
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(76vh, 560px);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.notices-popover[hidden] {
+  display: none;
+}
+
+.notices-popover-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.notices-popover-title {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-pine-950);
+  margin: 0;
+}
+
+.notices-popover-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notices-popover-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--color-ink-muted);
+}
+
+.notices-text-btn {
+  background: transparent;
+  border: none;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-pine-900);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.notices-text-btn:hover {
+  background: var(--color-surface-warm);
+  color: var(--color-burgundy-700);
+}
+
+.mobile-drawer {
+  display: none;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding: 16px 24px 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.mobile-drawer.open {
+  display: block;
+}
+
+.mobile-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mobile-nav-list .nav-link {
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 1rem;
+}
+
+.mobile-service-pill {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.88rem;
+  color: var(--color-ink-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   Buttons & Pills
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: var(--radius-pill);
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition);
+  line-height: 1.2;
+}
+
+.btn-primary {
+  background: var(--color-pine-900);
+  color: #fff;
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-primary:hover {
+  background: var(--color-pine-800);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.btn-light {
+  background: #fff;
+  color: var(--color-pine-950);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-light:hover {
+  background: var(--color-bg);
+  color: var(--color-pine-950);
+  transform: translateY(-1px);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--color-pine-900);
+  border-color: var(--color-border-strong);
+}
+
+.btn-outline:hover {
+  border-color: var(--color-pine-900);
+  background: var(--color-pine-50);
+  color: var(--color-pine-950);
+}
+
+.btn-outline-light {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.38);
+  backdrop-filter: blur(6px);
+}
+
+.btn-outline-light:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  border-color: #fff;
+}
+
+.btn-sm {
+  padding: 8px 15px;
+  font-size: 0.85rem;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-gold-700);
+  margin-bottom: 12px;
+}
+
+/* ==========================================================================
+   Announcements Banner / Upcoming Service Notices
+   ========================================================================== */
+
+.announcements-region {
+  background: var(--color-gold-100);
+  border-bottom: 1px solid #e6d4a7;
+}
+
+.announcements-region[hidden] {
+  display: none;
+}
+
+.announcement-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.announcement-toolbar-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-gold-700);
+}
+
+.announcement-hide-all {
+  background: transparent;
+  border: 1px solid #d9c38c;
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+  min-height: 30px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-pine-900);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.announcement-hide-all:hover {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: var(--color-pine-800);
+}
+
+.announcement-banner {
+  padding: 12px 0 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.announcement-banner.has-toolbar {
+  padding-top: 0;
+}
+
+.announcement-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid #e4cf9c;
+  border-left: 4px solid var(--color-burgundy-700);
+  border-radius: var(--radius-sm);
+  padding: 13px 16px;
+}
+
+.announcement-item.type-notice {
+  border-left-color: var(--color-pine-800);
+}
+
+.announcement-item.type-event {
+  border-left-color: var(--color-gold-600);
+}
+
+.announcement-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.announcement-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.announcement-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-burgundy-800);
+  background: var(--color-burgundy-100);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.announcement-item.type-notice .announcement-badge {
+  color: var(--color-pine-900);
+  background: var(--color-pine-100);
+}
+
+.announcement-item.type-event .announcement-badge {
+  color: #6b4e16;
+  background: #f5e6c0;
+}
+
+.announcement-date {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-pine-900);
+}
+
+.announcement-title {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--color-pine-950);
+  margin: 2px 0 0;
+}
+
+.announcement-text {
+  font-size: 0.92rem;
+  color: var(--color-ink-secondary);
+  margin: 0;
+}
+
+.announcement-dismiss {
+  background: transparent;
+  border: none;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  min-width: 40px;
+  min-height: 40px;
+  margin: -6px -6px -6px 0;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.announcement-dismiss:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--color-ink);
+}
+
+/* ==========================================================================
+   About Page — Hero & Sections
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  min-height: 540px;
+  display: flex;
+  align-items: flex-end;
+  padding: 72px 0 64px;
+  overflow: hidden;
+  background-color: var(--color-pine-950);
+  color: #fff;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url('../assets/images/church-exterior.jpg');
+  background-size: cover;
+  background-position: center 45%;
+  transform: scale(1.01);
+}
+
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(17, 34, 29, 0.34) 0%,
+    rgba(17, 34, 29, 0.62) 55%,
+    rgba(17, 34, 29, 0.9) 100%
+  );
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 760px;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f0d7a0;
+  background: rgba(17, 34, 29, 0.55);
+  border: 1px solid rgba(240, 215, 160, 0.32);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 20px;
+  backdrop-filter: blur(8px);
+}
+
+.hero h1 {
+  color: #fff;
+  font-size: clamp(2.3rem, 5vw, 3.65rem);
+  line-height: 1.1;
+  margin-bottom: 18px;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.25);
+}
+
+.hero-lead {
+  font-size: clamp(1.02rem, 1.8vw, 1.2rem);
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 620px;
+  margin-bottom: 28px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Quick Info Strip overlapping hero bottom */
+.quick-strip-wrap {
+  margin-top: -32px;
+  position: relative;
+  z-index: 5;
+  margin-bottom: 48px;
+}
+
+.quick-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.quick-cell {
+  padding: 24px 26px;
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  border-right: 1px solid var(--color-border);
+}
+
+.quick-cell:last-child {
+  border-right: none;
+}
+
+.quick-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--color-pine-100);
+  color: var(--color-pine-900);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.quick-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-ink-muted);
+  margin-bottom: 4px;
+}
+
+.quick-value {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 600;
+  color: var(--color-pine-950);
+  line-height: 1.3;
+}
+
+.quick-sub {
+  font-size: 0.86rem;
+  color: var(--color-ink-secondary);
+  margin-top: 3px;
+}
+
+.service-override-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--color-burgundy-100);
+  color: var(--color-burgundy-800);
+}
+
+/* Content Sections */
+.section {
+  padding: 64px 0;
+}
+
+.section-warm {
+  background: var(--color-surface-warm);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.section-header {
+  max-width: 680px;
+  margin-bottom: 36px;
+}
+
+.section-header h2 {
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+  margin-bottom: 12px;
+}
+
+.section-header p {
+  color: var(--color-ink-secondary);
+  font-size: 1.04rem;
+  margin-bottom: 0;
+}
+
+/* About Two-Column Editorial Grid */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 36px;
+  align-items: start;
+}
+
+.editorial-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  box-shadow: var(--shadow-xs);
+}
+
+.editorial-card h2 {
+  font-size: 2rem;
+  margin-bottom: 18px;
+}
+
+.editorial-card p {
+  color: var(--color-ink-secondary);
+  font-size: 1.03rem;
+  line-height: 1.78;
+  margin-bottom: 18px;
+}
+
+.editorial-card p:last-child {
+  margin-bottom: 0;
+}
+
+.standards-box {
+  margin-top: 26px;
+  padding: 20px 22px;
+  border-radius: var(--radius-md);
+  background: var(--color-pine-50);
+  border: 1px solid #d4e3dc;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.pca-badge-img {
+  width: 64px;
+  height: auto;
+  border-radius: 8px;
+  background: #fff;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.standards-box h3 {
+  font-size: 1.15rem;
+  margin-bottom: 4px;
+}
+
+.standards-box p {
+  font-size: 0.9rem;
+  margin-bottom: 0;
+  line-height: 1.55;
+}
+
+/* Sidebar Cards on About Page */
+.sidebar-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.info-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-xs);
+}
+
+.info-card-dark {
+  background: var(--color-pine-900);
+  color: #fff;
+  border-color: var(--color-pine-900);
+}
+
+.info-card-dark h3,
+.info-card-dark .eyebrow {
+  color: #fff;
+}
+
+.info-card-dark .eyebrow {
+  color: #e9cf97;
+}
+
+.info-card-dark p {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.info-card h3 {
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+}
+
+.detail-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.detail-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.95rem;
+}
+
+.detail-icon {
+  color: var(--color-pine-700);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.info-card-dark .detail-icon {
+  color: #e9cf97;
+}
+
+.detail-label {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-muted);
+}
+
+.info-card-dark .detail-label {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.obfuscated-link {
+  font-weight: 600;
+  color: var(--color-pine-900);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--color-border-strong);
+}
+
+.obfuscated-link:hover {
+  color: var(--color-burgundy-700);
+  border-bottom-color: var(--color-burgundy-700);
+}
+
+/* Location & Map Section */
+.location-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  gap: 28px;
+  align-items: stretch;
+}
+
+.map-frame-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+}
+
+.map-frame {
+  width: 100%;
+  flex: 1;
+  min-height: 340px;
+  border: 0;
+  display: block;
+}
+
+.direction-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* Latest Sermons Preview Strip on About Page */
+.sermon-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+/* ==========================================================================
+   Page Banner (Sermons & Contact Pages)
+   ========================================================================== */
+
+.page-hero {
+  background: linear-gradient(135deg, var(--color-pine-950) 0%, var(--color-pine-800) 100%);
+  color: #fff;
+  padding: 56px 0 52px;
+  position: relative;
+  overflow: hidden;
+}
+
+.page-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 85% 20%, rgba(179, 136, 63, 0.22), transparent 55%);
+  pointer-events: none;
+}
+
+.page-hero .container {
+  position: relative;
+  z-index: 2;
+}
+
+.page-hero .eyebrow {
+  color: #ebd39f;
+}
+
+.page-hero h1 {
+  color: #fff;
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin-bottom: 12px;
+}
+
+.page-hero p {
+  color: rgba(255, 255, 255, 0.86);
+  max-width: 660px;
+  font-size: 1.05rem;
+  margin-bottom: 0;
+}
+
+/* ==========================================================================
+   Sermons Page — Filters, Calendar Date Range Picker & Cards
+   ========================================================================== */
+
+.filter-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+  margin-top: -28px;
+  position: relative;
+  z-index: 10;
+}
+
+.filter-row {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1.1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+
+.field-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-muted);
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--color-ink-muted);
+  pointer-events: none;
+  display: flex;
+}
+
+.control-input,
+.control-trigger,
+.control-select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-size: 0.94rem;
+  transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+}
+
+.control-input.has-icon {
+  padding-left: 42px;
+  padding-right: 36px;
+}
+
+.control-input:focus,
+.control-trigger:focus,
+.control-select:focus {
+  background: var(--color-surface);
+  border-color: var(--color-pine-800);
+  box-shadow: 0 0 0 3px rgba(26, 49, 42, 0.1);
+  outline: none;
+}
+
+.control-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.control-trigger.has-value {
+  background: var(--color-pine-50);
+  border-color: var(--color-pine-700);
+  color: var(--color-pine-950);
+  font-weight: 600;
+}
+
+.trigger-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.trigger-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.input-clear-btn {
+  position: absolute;
+  right: 4px;
+  background: transparent;
+  border: none;
+  color: var(--color-ink-muted);
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.input-clear-btn:hover {
+  background: var(--color-surface-warm);
+  color: var(--color-ink);
+}
+
+/* Popover Panels (Bible Book Picker & Calendar Date Range Picker) */
+.popover-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 18px;
+  min-width: 340px;
+}
+
+.popover-panel[hidden] {
+  display: none;
+}
+
+.books-popover {
+  width: min(560px, 92vw);
+}
+
+.popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--color-surface-warm);
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  gap: 2px;
+}
+
+.segmented button {
+  border: none;
+  background: transparent;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+  cursor: pointer;
+}
+
+.segmented button.active {
+  background: var(--color-surface);
+  color: var(--color-pine-950);
+  box-shadow: var(--shadow-xs);
+}
+
+.book-filter-input {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  font-size: 0.88rem;
+  margin-bottom: 12px;
+}
+
+.books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 7px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.book-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-align: left;
+  transition: all var(--transition);
+}
+
+.book-option:hover {
+  border-color: var(--color-pine-700);
+  background: var(--color-pine-50);
+}
+
+.book-option.selected {
+  background: var(--color-pine-900);
+  border-color: var(--color-pine-900);
+  color: #fff;
+  font-weight: 600;
+}
+
+.book-count {
+  font-size: 0.74rem;
+  opacity: 0.72;
+  background: rgba(0, 0, 0, 0.06);
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+}
+
+.book-option.selected .book-count {
+  background: rgba(255, 255, 255, 0.2);
+  opacity: 1;
+}
+
+.popover-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Custom Interactive Two-Click Calendar Date Range Picker */
+.calendar-popover {
+  width: min(370px, 92vw);
+  right: 0;
+  left: auto;
+}
+
+.calendar-instruction {
+  font-size: 0.82rem;
+  color: var(--color-ink-secondary);
+  background: var(--color-pine-50);
+  border: 1px solid #d5e4dd;
+  border-radius: var(--radius-sm);
+  padding: 8px 11px;
+  margin-bottom: 12px;
+}
+
+.calendar-instruction strong {
+  color: var(--color-pine-900);
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cal-nav-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.cal-nav-btn:hover {
+  background: var(--color-surface-warm);
+}
+
+.cal-selects {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  justify-content: center;
+}
+
+.cal-selects select {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-pine-950);
+}
+
+.calendar-weekdays,
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.calendar-weekdays span {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-ink-muted);
+  text-transform: uppercase;
+  padding: 4px 0 8px;
+}
+
+.cal-day {
+  height: 40px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+  position: relative;
+}
+
+.cal-day:hover:not(:disabled) {
+  background: var(--color-pine-100);
+}
+
+.cal-day.other-month {
+  color: #b4bcb8;
+}
+
+.cal-day.today {
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1.5px var(--color-gold-600);
+}
+
+.cal-day.in-range {
+  background: var(--color-pine-100);
+  color: var(--color-pine-950);
+  border-radius: 0;
+}
+
+.cal-day.range-start,
+.cal-day.range-end {
+  background: var(--color-pine-900);
+  color: #fff;
+  font-weight: 700;
+}
+
+.cal-day.range-start {
+  border-radius: 8px 0 0 8px;
+}
+
+.cal-day.range-end {
+  border-radius: 0 8px 8px 0;
+}
+
+.cal-day.range-start.range-end {
+  border-radius: 8px;
+}
+
+.cal-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+.cal-preset-btn {
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-ink-secondary);
+  cursor: pointer;
+}
+
+.cal-preset-btn:hover {
+  border-color: var(--color-pine-700);
+  color: var(--color-pine-900);
+  background: var(--color-pine-50);
+}
+
+/* Active Filters Bar & Results Summary */
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.active-filters[hidden] {
+  display: none;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--color-pine-100);
+  color: var(--color-pine-950);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.filter-chip button {
+  background: transparent;
+  border: none;
+  color: var(--color-pine-900);
+  cursor: pointer;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.results-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 26px 0 18px;
+}
+
+.results-count {
+  font-size: 0.94rem;
+  color: var(--color-ink-secondary);
+}
+
+.results-count strong {
+  color: var(--color-pine-950);
+}
+
+/* Sermon Cards */
+.sermons-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.sermon-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.sermon-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-border-strong);
+}
+
+.sermon-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sermon-books {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.book-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: var(--color-pine-100);
+  color: var(--color-pine-900);
+}
+
+.sermon-date {
+  font-size: 0.82rem;
+  color: var(--color-ink-muted);
+  font-weight: 500;
+}
+
+.sermon-title {
+  font-family: var(--font-serif);
+  font-size: 1.42rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0;
+  color: var(--color-pine-950);
+}
+
+.sermon-title-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.sermon-title-btn:hover {
+  color: var(--color-burgundy-700);
+}
+
+.sermon-excerpt {
+  font-size: 0.93rem;
+  color: var(--color-ink-secondary);
+  line-height: 1.65;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+
+.sermon-card-footer {
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.read-time {
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+}
+
+.read-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-pine-900);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.read-link:hover {
+  color: var(--color-burgundy-700);
+}
+
+/* Skeleton Loader & Empty States */
+.skeleton-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skeleton-line {
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #ece7dc 25%, #f5f2ea 50%, #ece7dc 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 56px 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.empty-state h3 {
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+}
+
+.empty-state p {
+  color: var(--color-ink-secondary);
+  max-width: 460px;
+  margin: 0 auto 20px;
+}
+
+/* Pagination */
+.pagination {
+  margin: 36px 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.page-btn {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+}
+
+.page-btn:hover:not(:disabled) {
+  border-color: var(--color-pine-900);
+  background: var(--color-pine-50);
+}
+
+.page-btn.active {
+  background: var(--color-pine-900);
+  border-color: var(--color-pine-900);
+  color: #fff;
+}
+
+.page-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.page-ellipsis {
+  padding: 0 6px;
+  color: var(--color-ink-muted);
+}
+
+/* ==========================================================================
+   Sermon Reader Modal
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(17, 34, 29, 0.64);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-dialog {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  width: min(820px, 100%);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.modal-topbar {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--color-bg);
+}
+
+.modal-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.icon-tool-btn {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-tool-btn:hover {
+  background: var(--color-surface-warm);
+}
+
+.modal-body {
+  padding: 32px 36px 40px;
+  overflow-y: auto;
+}
+
+/* Fullscreen Sermon Reading Mode */
+.modal-backdrop.is-fullscreen {
+  padding: 0;
+  background: var(--color-surface);
+}
+
+.modal-backdrop.is-fullscreen .modal-dialog {
+  width: 100%;
+  height: 100vh;
+  max-height: 100vh;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.modal-backdrop.is-fullscreen .modal-topbar {
+  padding: 14px clamp(20px, 5vw, 48px);
+}
+
+.modal-backdrop.is-fullscreen .modal-body {
+  flex: 1;
+  padding: 40px clamp(20px, 6vw, 48px) 64px;
+}
+
+.modal-backdrop.is-fullscreen .modal-body > * {
+  max-width: 74ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.reader-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.reader-title {
+  font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+  margin-bottom: 8px;
+}
+
+.reader-byline {
+  font-size: 0.92rem;
+  color: var(--color-ink-muted);
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.reader-prose {
+  font-family: var(--font-serif);
+  font-size: var(--reader-font-size, 1.12rem);
+  line-height: 1.82;
+  color: var(--color-ink);
+}
+
+.reader-prose p {
+  margin-bottom: 1.15em;
+}
+
+.reader-prose h2,
+.reader-prose h3,
+.reader-prose h4 {
+  margin-top: 1.5em;
+  margin-bottom: 0.55em;
+  color: var(--color-pine-900);
+}
+
+.reader-prose blockquote {
+  margin: 1.4em 0;
+  padding: 16px 22px;
+  border-left: 3.5px solid var(--color-gold-600);
+  background: var(--color-bg);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-style: italic;
+}
+
+.reader-footer-note {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.86rem;
+  color: var(--color-ink-muted);
+}
+
+/* ==========================================================================
+   Contact Page
+   ========================================================================== */
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.9fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.form-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  box-shadow: var(--shadow-sm);
+}
+
+.form-card h2 {
+  font-size: 1.85rem;
+  margin-bottom: 8px;
+}
+
+.form-intro {
+  color: var(--color-ink-secondary);
+  margin-bottom: 24px;
+}
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.reach-back-group {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.reach-back-group.has-error {
+  border-color: var(--color-error);
+  background: var(--color-error-bg);
+}
+
+.reach-back-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.reach-back-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-pine-950);
+}
+
+.reach-back-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--color-pine-900);
+  background: var(--color-pine-100);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.two-col-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin-bottom: 6px;
+}
+
+.required-star {
+  color: var(--color-burgundy-700);
+}
+
+.form-input,
+.form-textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.96rem;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.form-textarea {
+  min-height: 150px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--color-pine-800);
+  box-shadow: 0 0 0 3px rgba(26, 49, 42, 0.1);
+}
+
+.form-input.invalid,
+.form-textarea.invalid {
+  border-color: var(--color-error);
+}
+
+.field-error {
+  font-size: 0.83rem;
+  color: var(--color-error);
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+.field-error[hidden] {
+  display: none;
+}
+
+/* Honeypot field (hidden from humans, catches automated bots) */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Anti-AI / Human Verification Box */
+.verify-box {
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  background: var(--color-pine-50);
+  border: 1px solid #d4e3dc;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.verify-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pow-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--color-border);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.pow-badge.ready {
+  color: var(--color-success);
+  border-color: #a7f3d0;
+  background: var(--color-success-bg);
+}
+
+.captcha-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.captcha-canvas-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.captcha-canvas {
+  width: 196px;
+  height: 54px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: #faf7f0;
+  display: block;
+  user-select: none;
+}
+
+.captcha-refresh-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-pine-900);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background var(--transition), transform var(--transition);
+}
+
+.captcha-refresh-btn:hover {
+  background: var(--color-surface-warm);
+}
+
+.captcha-input-wrap {
+  flex: 1;
+  min-width: 150px;
+}
+
+.verify-input {
+  width: 100%;
+  max-width: 190px;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.98rem;
+}
+
+.verify-input::placeholder {
+  letter-spacing: normal;
+  text-transform: none;
+  font-weight: 400;
+}
+
+.verify-input.invalid {
+  border-color: var(--color-error);
+}
+
+/* Slide to Verify Track */
+.slider-verify {
+  position: relative;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+.slider-verify.verified {
+  border-color: #6ee7b7;
+  background: var(--color-success-bg);
+}
+
+.slider-verify.invalid {
+  border-color: var(--color-error);
+}
+
+.slider-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: linear-gradient(90deg, rgba(26, 49, 42, 0.14), rgba(26, 49, 42, 0.24));
+  pointer-events: none;
+}
+
+.slider-verify.verified .slider-fill {
+  width: 100% !important;
+  background: rgba(22, 101, 52, 0.12);
+}
+
+.slider-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 54px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+  pointer-events: none;
+  text-align: center;
+}
+
+.slider-verify.verified .slider-label {
+  color: var(--color-success);
+}
+
+.slider-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-pine-900);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  box-shadow: var(--shadow-xs);
+  transition: background var(--transition);
+}
+
+.slider-thumb:active {
+  cursor: grabbing;
+}
+
+.slider-verify.verified .slider-thumb {
+  background: var(--color-success);
+  cursor: default;
+}
+
+.form-alert {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.form-alert[hidden] {
+  display: none;
+}
+
+.form-alert.success {
+  background: var(--color-success-bg);
+  border: 1px solid #a7f3d0;
+  color: var(--color-success);
+}
+
+.form-alert.error {
+  background: var(--color-error-bg);
+  border: 1px solid #fecdca;
+  color: var(--color-error);
+}
+
+.form-alert.info {
+  background: var(--color-gold-100);
+  border: 1px solid #e6d4a7;
+  color: #5b4314;
+}
+
+.form-note {
+  font-size: 0.82rem;
+  color: var(--color-ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   Give / Zeffy Donation Page
+   ========================================================================== */
+
+.give-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.9fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.zeffy-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  box-shadow: var(--shadow-sm);
+}
+
+.zeffy-card h2 {
+  font-size: 1.95rem;
+  margin-bottom: 12px;
+}
+
+.zeffy-fee-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--color-pine-100);
+  color: var(--color-pine-900);
+  margin-bottom: 18px;
+}
+
+.zeffy-scripture {
+  margin: 22px 0 26px;
+  padding: 18px 22px;
+  border-left: 3.5px solid var(--color-gold-600);
+  background: var(--color-bg);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.zeffy-scripture p {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--color-pine-950);
+  margin-bottom: 6px;
+}
+
+.zeffy-scripture cite {
+  font-style: normal;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-gold-700);
+}
+
+.zeffy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.zeffy-trust-list {
+  margin: 24px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--color-border);
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.zeffy-trust-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--color-ink-secondary);
+  line-height: 1.45;
+}
+
+.zeffy-trust-list svg {
+  color: var(--color-pine-700);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.zeffy-embed-wrap {
+  margin-top: 28px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.zeffy-embed-frame {
+  width: 100%;
+  min-height: 760px;
+  border: 0;
+  display: block;
+}
+
+.zeffy-placeholder-note {
+  margin-top: 20px;
+  padding: 13px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--color-gold-100);
+  border: 1px solid #e6d4a7;
+  font-size: 0.86rem;
+  color: #5b4314;
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+
+.site-footer {
+  background: var(--color-pine-950);
+  color: rgba(255, 255, 255, 0.8);
+  padding: 54px 0 30px;
+  margin-top: 64px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 36px;
+  padding-bottom: 34px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.footer-brand {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.footer-heading {
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #e9cf97;
+  margin-bottom: 14px;
+}
+
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 0.93rem;
+}
+
+.footer-links a {
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.footer-bottom {
+  padding-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .sermons-grid,
+  .sermon-preview-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .filter-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .about-grid,
+  .location-grid,
+  .contact-grid,
+  .give-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .notices-control {
+    margin-left: auto;
+  }
+
+  .notices-popover {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    top: calc(var(--header-height) + 10px);
+    width: auto;
+    max-height: 75vh;
+  }
+
+  :root {
+    --header-height: 68px;
+  }
+
+  .container {
+    padding: 0 18px;
+  }
+
+  .nav-desktop {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: grid;
+  }
+
+  .hero {
+    min-height: 460px;
+    padding: 56px 0 54px;
+  }
+
+  .quick-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-cell {
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+    padding: 18px 20px;
+  }
+
+  .quick-cell:last-child {
+    border-bottom: none;
+  }
+
+  .section {
+    padding: 46px 0;
+  }
+
+  .editorial-card,
+  .form-card,
+  .zeffy-card {
+    padding: 24px 20px;
+  }
+
+  .zeffy-trust-list {
+    grid-template-columns: 1fr;
+  }
+
+  .standards-box {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .filter-row,
+  .two-col-inputs,
+  .sermons-grid,
+  .sermon-preview-grid,
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-popover,
+  .books-popover {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: auto;
+    max-height: 84vh;
+    overflow-y: auto;
+    z-index: 180;
+  }
+
+  .modal-backdrop {
+    padding: 0;
+  }
+
+  .modal-dialog {
+    max-height: 100vh;
+    height: 100vh;
+    border-radius: 0;
+  }
+
+  .modal-body {
+    padding: 22px 20px 32px;
+  }
+
+  #fullscreen-btn {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .btn:hover,
+  .sermon-card:hover {
+    transform: none;
+  }
+}
+
+@media print {
+  @page {
+    margin: 0.75in;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+
+  .skip-link,
+  .site-header,
+  .site-footer,
+  .announcements-region,
+  .modal-topbar,
+  .filter-panel,
+  .pagination {
+    display: none !important;
+  }
+
+  /* When printing an open sermon, print ONLY the sermon starting at its title with full multi-page text */
+  body.sermon-reader-open > :not(#sermon-modal) {
+    display: none !important;
+  }
+
+  body.sermon-reader-open #sermon-modal {
+    position: static !important;
+    display: block !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  body.sermon-reader-open .modal-dialog {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  body.sermon-reader-open .modal-body {
+    display: block !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  body.sermon-reader-open .modal-body > * {
+    max-width: none !important;
+  }
+
+  /* Start printed output cleanly at the sermon title (hide book badge pill above title) */
+  body.sermon-reader-open .reader-meta {
+    display: none !important;
+  }
+
+  body.sermon-reader-open .reader-title {
+    margin-top: 0 !important;
+    color: #000 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  body.sermon-reader-open .reader-byline {
+    color: #333 !important;
+    margin-bottom: 18px !important;
+    padding-bottom: 12px !important;
+  }
+
+  body.sermon-reader-open .reader-prose {
+    color: #000 !important;
+    font-size: 11.5pt !important;
+    line-height: 1.65 !important;
+  }
+
+  body.sermon-reader-open .reader-prose h2,
+  body.sermon-reader-open .reader-prose h3,
+  body.sermon-reader-open .reader-prose h4 {
+    color: #000 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  body.sermon-reader-open .reader-prose p,
+  body.sermon-reader-open .reader-prose blockquote {
+    orphans: 3;
+    widows: 3;
+  }
+}

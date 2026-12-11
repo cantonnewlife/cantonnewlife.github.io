@@ -1,0 +1,566 @@
+/**
+ * Shared site utilities:
+ * - Loads data/site-config.json and hydrates all church, service, map, and pastor details dynamically
+ * - Loads data/announcements.json and enforces exact start/expiration timestamps in real time
+ * - Handles mobile navigation and safe DOM helpers
+ */
+
+window.ChurchSite = (function () {
+  let cachedConfig = null;
+
+  async function getConfig() {
+    if (cachedConfig) return cachedConfig;
+    const res = await fetch('./data/site-config.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('Unable to load site configuration');
+    cachedConfig = await res.json();
+    return cachedConfig;
+  }
+
+  function toTelHref(phoneStr) {
+    const digits = String(phoneStr || '').replace(/[^\d+]/g, '');
+    return `tel:${digits}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatDateLong(dateStr) {
+    const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  }
+
+  function getNestedValue(obj, path) {
+    return String(path || '')
+      .split('.')
+      .reduce((acc, key) => (acc && acc[key] !== undefined ? acc[key] : undefined), obj);
+  }
+
+  function initMobileNav() {
+    const btn = document.getElementById('menu-toggle');
+    const drawer = document.getElementById('mobile-drawer');
+    if (!btn || !drawer) return;
+
+    btn.addEventListener('click', () => {
+      const isOpen = drawer.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    drawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        drawer.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  async function hydrateSiteData() {
+    try {
+      const cfg = await getConfig();
+      const church = cfg.church || {};
+      const pastor = cfg.pastor || {};
+      const address = church.address || {};
+      const fullAddress = [address.street, address.cityStateZip]
+        .filter(Boolean)
+        .join(', ');
+
+      // Generic text bindings: data-site="path.to.field"
+      document.querySelectorAll('[data-site]').forEach((el) => {
+        const key = el.getAttribute('data-site');
+        const val = getNestedValue(cfg, key);
+        if (typeof val === 'string' && val.trim() !== '') {
+          el.textContent = val;
+        }
+      });
+
+      // Generic link href bindings: data-site-href="path.to.url"
+      document.querySelectorAll('[data-site-href]').forEach((el) => {
+        const key = el.getAttribute('data-site-href');
+        const val = getNestedValue(cfg, key);
+        if (typeof val === 'string' && /^https?:\/\//i.test(val)) {
+          el.href = val;
+        }
+      });
+
+      // Full address slots
+      document.querySelectorAll('[data-site-address="full"]').forEach((el) => {
+        if (fullAddress) el.textContent = fullAddress;
+      });
+
+      // Dynamic About Markdown content (editable via WYSIWYG in /admin -> content/about.md)
+      const aboutContainer = document.getElementById('about-paragraphs');
+      if (aboutContainer && window.ChurchMarkdown) {
+        try {
+          const aboutRes = await fetch('./content/about.md', { cache: 'no-cache' });
+          if (aboutRes.ok) {
+            const rawMd = await aboutRes.text();
+            const parsed = window.ChurchMarkdown.parseFrontmatter(rawMd);
+            const eyebrowEl = document.getElementById('about-eyebrow');
+            const headingEl = document.getElementById('about-heading');
+            if (eyebrowEl && parsed.data.eyebrow) eyebrowEl.textContent = parsed.data.eyebrow;
+            if (headingEl && parsed.data.heading) headingEl.textContent = parsed.data.heading;
+            if (parsed.body) {
+              aboutContainer.innerHTML = window.ChurchMarkdown.renderMarkdown(parsed.body);
+            }
+          }
+        } catch (aboutErr) {
+          console.warn('About markdown load warning:', aboutErr);
+        }
+      }
+
+      // Dynamic Map iframe & Directions buttons
+      if (fullAddress) {
+        const encoded = encodeURIComponent(fullAddress);
+        const mapIframe = document.getElementById('church-map-iframe');
+        if (mapIframe) {
+          mapIframe.src = `https://maps.google.com/maps?q=${encoded}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+          mapIframe.title = `Map showing ${church.name || 'Church'} at ${fullAddress}`;
+        }
+        const gmapsBtn = document.getElementById('directions-google-btn');
+        if (gmapsBtn) {
+          gmapsBtn.href = `https://www.google.com/maps/dir/?api=1&destination=${encoded}`;
+        }
+      }
+
+      // Contact info hydrated dynamically (kept out of static HTML source)
+      const churchPhone = church.phone || '';
+      const pastorPhone = pastor.phone || '';
+      const pastorEmail = pastor.email || '';
+
+      document.querySelectorAll('[data-contact="church-phone"]').forEach((el) => {
+        el.textContent = churchPhone;
+        if (el.tagName === 'A' && churchPhone) el.href = toTelHref(churchPhone);
+      });
+
+      document.querySelectorAll('[data-contact="pastor-phone"]').forEach((el) => {
+        el.textContent = pastorPhone;
+        if (el.tagName === 'A' && pastorPhone) el.href = toTelHref(pastorPhone);
+      });
+
+      document.querySelectorAll('[data-contact="pastor-email"]').forEach((el) => {
+        el.textContent = pastorEmail;
+        if (el.tagName === 'A' && pastorEmail) el.href = `mailto:${pastorEmail}`;
+      });
+
+      // Online Giving (Zeffy) dynamic configuration
+      const giving = cfg.giving || {};
+      const givingEnabled = giving.enabled !== false;
+
+      document.querySelectorAll('[data-giving-nav]').forEach((el) => {
+        el.hidden = !givingEnabled;
+      });
+
+      const zeffyUrl = typeof giving.zeffyUrl === 'string' && /^https:\/\//i.test(giving.zeffyUrl.trim())
+        ? giving.zeffyUrl.trim()
+        : '';
+
+      if (zeffyUrl) {
+        document.querySelectorAll('[data-zeffy-link]').forEach((el) => {
+          el.href = zeffyUrl;
+        });
+      }
+
+      // Show a helpful prototype reminder if the sample placeholder URL is still configured
+      const placeholderNotice = document.getElementById('zeffy-placeholder-notice');
+      if (placeholderNotice) {
+        const isPlaceholder = !zeffyUrl || /(?:sample|placeholder|example)/i.test(zeffyUrl);
+        placeholderNotice.hidden = !isPlaceholder;
+      }
+
+      // Optional inline Zeffy iframe embed when zeffyEmbedUrl is configured in /admin
+      const embedContainer = document.getElementById('zeffy-embed-container');
+      const embedUrl = typeof giving.zeffyEmbedUrl === 'string' ? giving.zeffyEmbedUrl.trim() : '';
+      if (embedContainer && /^https:\/\/(?:www\.)?zeffy\.com\//i.test(embedUrl)) {
+        embedContainer.innerHTML = `
+          <iframe
+            class="zeffy-embed-frame"
+            title="Online donation form powered by Zeffy"
+            src="${escapeHtml(embedUrl)}"
+            allowpaymentrequest
+            allowTransparency="true"
+            loading="lazy"
+          ></iframe>
+        `;
+        embedContainer.hidden = false;
+      }
+    } catch (err) {
+      console.warn('Site data hydration warning:', err);
+    }
+  }
+
+  const CHURCH_TIMEZONE = 'America/New_York';
+
+  function parseNaiveInEastern(naiveStr, endOfDayFallback) {
+    const match = naiveStr.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+    if (!match) return null;
+
+    const [, y, m, d, hh = endOfDayFallback ? '23' : '00', mm = endOfDayFallback ? '59' : '00', ss = endOfDayFallback ? '59' : '00'] = match;
+    const approxUtc = Date.UTC(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), Number(ss));
+
+    try {
+      const formatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: CHURCH_TIMEZONE,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23',
+      });
+      const parts = Object.fromEntries(
+        formatter.formatToParts(new Date(approxUtc)).map((p) => [p.type, p.value])
+      );
+      const zonedAsUtc = Date.UTC(
+        Number(parts.year),
+        Number(parts.month) - 1,
+        Number(parts.day),
+        Number(parts.hour),
+        Number(parts.minute),
+        Number(parts.second)
+      );
+      return new Date(approxUtc - (zonedAsUtc - approxUtc));
+    } catch {
+      const dt = new Date(`${y}-${m}-${d}T${hh}:${mm}:${ss}`);
+      return Number.isNaN(dt.getTime()) ? null : dt;
+    }
+  }
+
+  function parseTimestamp(value, endOfDayFallback) {
+    if (!value || typeof value !== 'string') return null;
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed)) {
+      const dt = new Date(trimmed);
+      return Number.isNaN(dt.getTime()) ? null : dt;
+    }
+    return parseNaiveInEastern(trimmed, endOfDayFallback);
+  }
+
+  function isAnnouncementVisibleNow(item, now) {
+    if (!item || item.active === false) return false;
+
+    const startsAt = parseTimestamp(item.startsAt, false);
+    if (startsAt && now < startsAt) return false;
+
+    const expiresAt = parseTimestamp(item.expiresAt, true);
+    if (expiresAt && now >= expiresAt) return false;
+
+    return true;
+  }
+
+  function getAnnouncementKey(item) {
+    return item.id || `${item.title || 'notice'}::${item.expiresAt || ''}`;
+  }
+
+  const DISMISSED_STORAGE_KEY = 'nlpc_dismissed_announcements';
+
+  function getDismissedKeys() {
+    try {
+      const parsed = JSON.parse(sessionStorage.getItem(DISMISSED_STORAGE_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveDismissedKeys(keys) {
+    try {
+      sessionStorage.setItem(DISMISSED_STORAGE_KEY, JSON.stringify(Array.from(new Set(keys))));
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+  }
+
+  function renderAnnouncementCardHtml(item, { dismissible = true } = {}) {
+    const key = getAnnouncementKey(item);
+    const typeClass = `type-${escapeHtml(item.type || 'notice')}`;
+    const dismissBtn = dismissible
+      ? `
+        <button
+          type="button"
+          class="announcement-dismiss"
+          aria-label="Dismiss ${escapeHtml(item.title || 'announcement')} for this visit"
+          title="Hide for this visit"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      `
+      : '';
+
+    return `
+      <div class="announcement-item ${typeClass}" data-announcement-id="${escapeHtml(key)}">
+        <div class="announcement-body">
+          <div class="announcement-meta">
+            <span class="announcement-badge">${escapeHtml(item.badge || 'Announcement')}</span>
+            ${item.effectiveDate ? `<span class="announcement-date">${escapeHtml(item.effectiveDate)}</span>` : ''}
+          </div>
+          <p class="announcement-title">${escapeHtml(item.title)}</p>
+          <p class="announcement-text">${escapeHtml(item.message)}</p>
+        </div>
+        ${dismissBtn}
+      </div>
+    `;
+  }
+
+  function mountHeaderNoticesControl(activeItems, onStateChange) {
+    const headerInner = document.querySelector('.site-header .header-inner');
+    const menuToggle = document.getElementById('menu-toggle');
+    if (!headerInner || !activeItems.length) return null;
+
+    let control = document.getElementById('notices-control');
+    if (!control) {
+      control = document.createElement('div');
+      control.id = 'notices-control';
+      control.className = 'notices-control';
+      control.innerHTML = `
+        <button
+          type="button"
+          id="notices-bell-btn"
+          class="notices-bell-btn"
+          aria-expanded="false"
+          aria-controls="notices-popover"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span id="notices-count-badge" class="notices-count-badge"></span>
+        </button>
+        <div id="notices-popover" class="notices-popover" role="dialog" aria-label="Upcoming announcements and events" hidden>
+          <div class="notices-popover-header">
+            <p class="notices-popover-title">Announcements &amp; Events</p>
+            <button type="button" id="notices-close-btn" class="icon-tool-btn" aria-label="Close announcements panel" style="height: 34px;">
+              Close ✕
+            </button>
+          </div>
+          <div id="notices-popover-body" class="notices-popover-body"></div>
+          <div id="notices-popover-footer" class="notices-popover-footer"></div>
+        </div>
+      `;
+      if (menuToggle && menuToggle.parentNode === headerInner) {
+        headerInner.insertBefore(control, menuToggle);
+      } else {
+        headerInner.appendChild(control);
+      }
+    }
+
+    const bellBtn = document.getElementById('notices-bell-btn');
+    const countBadge = document.getElementById('notices-count-badge');
+    const popover = document.getElementById('notices-popover');
+    const closeBtn = document.getElementById('notices-close-btn');
+    const bodyEl = document.getElementById('notices-popover-body');
+    const footerEl = document.getElementById('notices-popover-footer');
+
+    const closePopover = (restoreFocus = false) => {
+      if (popover.hidden) return;
+      popover.hidden = true;
+      bellBtn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) bellBtn.focus();
+    };
+
+    const syncPopover = () => {
+      const dismissed = getDismissedKeys();
+      const hiddenCount = activeItems.filter((a) => dismissed.includes(getAnnouncementKey(a))).length;
+
+      countBadge.textContent = String(activeItems.length);
+      bellBtn.classList.toggle('has-hidden', hiddenCount > 0);
+      bellBtn.setAttribute(
+        'aria-label',
+        hiddenCount > 0
+          ? `View ${activeItems.length} announcements and events (${hiddenCount} hidden from banner)`
+          : `View ${activeItems.length} announcements and events`
+      );
+      bellBtn.title = `Announcements & Events (${activeItems.length})`;
+
+      bodyEl.innerHTML = activeItems
+        .map((item) => renderAnnouncementCardHtml(item, { dismissible: false }))
+        .join('');
+
+      if (hiddenCount > 0) {
+        const allHidden = hiddenCount === activeItems.length;
+        const statusLabel = allHidden
+          ? 'Banner hidden for this visit'
+          : `${hiddenCount} of ${activeItems.length} hidden from banner`;
+        const restoreLabel = allHidden ? 'Show banner again' : 'Show all in banner';
+        footerEl.innerHTML = `
+          <span>${statusLabel}</span>
+          <button type="button" id="notices-restore-btn" class="notices-text-btn">${restoreLabel}</button>
+        `;
+        document.getElementById('notices-restore-btn')?.addEventListener('click', () => {
+          saveDismissedKeys([]);
+          onStateChange();
+          closePopover(false);
+        });
+      } else {
+        footerEl.innerHTML = `
+          <span>Showing in top banner</span>
+          <button type="button" id="notices-hide-all-popover-btn" class="notices-text-btn">Hide banner for this visit</button>
+        `;
+        document.getElementById('notices-hide-all-popover-btn')?.addEventListener('click', () => {
+          saveDismissedKeys(activeItems.map(getAnnouncementKey));
+          onStateChange();
+          closePopover(false);
+        });
+      }
+    };
+
+    bellBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = popover.hidden;
+      if (willOpen) {
+        syncPopover();
+        popover.hidden = false;
+        bellBtn.setAttribute('aria-expanded', 'true');
+        closeBtn.focus();
+      } else {
+        closePopover(false);
+      }
+    });
+
+    popover.addEventListener('click', (e) => e.stopPropagation());
+    closeBtn.addEventListener('click', () => closePopover(true));
+
+    document.addEventListener('click', (e) => {
+      const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+      if (!popover.hidden && !path.includes(popover) && !bellBtn.contains(e.target)) {
+        closePopover(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !popover.hidden) {
+        closePopover(true);
+      }
+    });
+
+    syncPopover();
+    return { syncPopover };
+  }
+
+  async function loadAnnouncements() {
+    const region = document.getElementById('announcements-region');
+    const listEl = document.getElementById('announcements-list');
+    if (!region || !listEl) return [];
+
+    try {
+      const res = await fetch('./data/announcements.json', { cache: 'no-cache' });
+      if (!res.ok) return [];
+      const data = await res.json();
+      const now = new Date();
+      const typePriority = { 'schedule-change': 0, event: 1, notice: 2 };
+      const activeItems = (data.announcements || [])
+        .filter((item) => isAnnouncementVisibleNow(item, now))
+        .sort((a, b) => (typePriority[a.type] ?? 3) - (typePriority[b.type] ?? 3));
+
+      // Apply service time override badge if any active announcement sets one
+      const override = activeItems.find((a) => a.overrideServiceTime && a.overrideServiceTime.trim());
+      if (override) {
+        document.querySelectorAll('[data-service-override]').forEach((slot) => {
+          slot.textContent = `Schedule Update: ${override.overrideServiceTime}`;
+          slot.hidden = false;
+        });
+      }
+
+      if (!activeItems.length) {
+        region.hidden = true;
+        return [];
+      }
+
+      let headerControl = null;
+
+      const renderBanner = () => {
+        const dismissed = getDismissedKeys();
+        const visibleItems = activeItems.filter((a) => !dismissed.includes(getAnnouncementKey(a)));
+
+        // Remove any previous toolbar before re-rendering
+        region.querySelector('.announcement-toolbar')?.remove();
+
+        if (visibleItems.length === 0) {
+          listEl.innerHTML = '';
+          region.hidden = true;
+          headerControl?.syncPopover();
+          return;
+        }
+
+        const toolbar = document.createElement('div');
+        toolbar.className = 'container announcement-toolbar';
+        toolbar.style.paddingTop = '10px';
+        toolbar.innerHTML = `
+          <span class="announcement-toolbar-label">Announcements &amp; Upcoming Events</span>
+          <button type="button" id="hide-all-announcements-btn" class="announcement-hide-all">
+            Hide for this visit
+          </button>
+        `;
+        region.insertBefore(toolbar, listEl);
+        listEl.classList.add('has-toolbar');
+
+        listEl.innerHTML = visibleItems
+          .map((item) => renderAnnouncementCardHtml(item, { dismissible: true }))
+          .join('');
+
+        region.hidden = false;
+
+        document.getElementById('hide-all-announcements-btn')?.addEventListener('click', () => {
+          const allKeys = [...getDismissedKeys(), ...activeItems.map(getAnnouncementKey)];
+          saveDismissedKeys(allKeys);
+          renderBanner();
+        });
+
+        listEl.querySelectorAll('.announcement-dismiss').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const card = btn.closest('.announcement-item');
+            const id = card?.getAttribute('data-announcement-id');
+            if (id) {
+              saveDismissedKeys([...getDismissedKeys(), id]);
+            }
+            renderBanner();
+          });
+        });
+
+        headerControl?.syncPopover();
+      };
+
+      headerControl = mountHeaderNoticesControl(activeItems, renderBanner);
+      renderBanner();
+
+      return activeItems;
+    } catch (err) {
+      console.warn('Announcements load skipped:', err);
+      return [];
+    }
+  }
+
+  function setFooterYear() {
+    const el = document.getElementById('footer-year');
+    if (el) el.textContent = String(new Date().getFullYear());
+  }
+
+  function boot() {
+    initMobileNav();
+    hydrateSiteData();
+    loadAnnouncements();
+    setFooterYear();
+  }
+
+  document.addEventListener('DOMContentLoaded', boot);
+
+  return {
+    getConfig,
+    escapeHtml,
+    formatDateLong,
+  };
+})();

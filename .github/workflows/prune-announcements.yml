@@ -1,0 +1,48 @@
+name: Prune Expired Announcements
+
+on:
+  schedule:
+    # Runs every hour at minute 0 UTC to permanently delete expired announcements
+    - cron: '0 * * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'data/announcements.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prune-announcements
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    # Prevent recursive trigger on automated prune commits
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Delete expired announcements from data/announcements.json
+        run: node scripts/prune-announcements.mjs
+
+      - name: Commit and push if announcements were pruned
+        run: |
+          if git diff --quiet data/announcements.json; then
+            echo "No expired announcements removed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/announcements.json
+          git commit -m "chore: remove expired announcements [skip ci]"
+          git push
