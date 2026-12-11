@@ -322,20 +322,28 @@ collections:
             collapsed: false
             fields:
               - name: enabled
-                label: Show Online Giving Links
+                label: Show Give Page in Navigation
                 widget: boolean
                 default: true
-                hint: Turn off to hide the Give button and links across the site.
+                hint: Turn off to hide the Give link across the site.
+              - name: zeffyReady
+                label: Zeffy Online Giving Is Live
+                widget: boolean
+                default: false
+                hint: Keep off to show the "Coming Soon" message. Turn on once your live Zeffy Donation Page URL is pasted below.
               - { name: navLabel, label: Navigation Label, widget: string, default: "Give" }
               - { name: heading, label: Give Page Heading, widget: string }
               - { name: subtitle, label: Give Page Subtitle, widget: text }
               - { name: intro, label: Giving Introduction, widget: text }
               - { name: scriptureQuote, label: Scripture Quote, widget: text, required: false }
               - { name: scriptureReference, label: Scripture Reference, widget: string, required: false }
+              - { name: comingSoonTitle, label: Coming Soon Heading, widget: string, required: false }
+              - { name: comingSoonMessage, label: Coming Soon Message, widget: text, required: false }
               - name: zeffyUrl
                 label: Zeffy Donation Page URL
                 widget: string
-                hint: "Paste your live Zeffy donation form URL (e.g., https://www.zeffy.com/en-US/donation-form/...)."
+                required: false
+                hint: "Paste your live Zeffy donation form URL (e.g., https://www.zeffy.com/en-US/donation-form/...) and turn on 'Zeffy Online Giving Is Live' above."
               - name: zeffyEmbedUrl
                 label: Zeffy Embed URL (Optional)
                 widget: string
