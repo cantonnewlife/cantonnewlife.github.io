@@ -180,7 +180,7 @@ collections:
         description: >-
           Add Urgent alerts, Service Time Changes, Special Events, or General Notices.
           Urgent items always appear first; all other items sort together chronologically by their Date & Time.
-          Service Time Changes expire after their service date by default unless a custom expiration is set.
+          Service Time Changes always display as "Service Time Change" and expire automatically at the end of the service day.
         fields:
           - name: announcements
             label: Items
@@ -195,27 +195,19 @@ collections:
                 fields:
                   - { name: id, label: ID, widget: uuid }
                   - { name: active, label: Visible on Website, widget: boolean, default: true, hint: Turn off to hide immediately without deleting. }
-                  - { name: badge, label: Badge Label, widget: string, default: "Urgent" }
                   - { name: title, label: Title, widget: string, required: true }
                   - { name: message, label: Message, widget: text, required: true }
-                  - { name: schedule, label: Date & Time (Optional), widget: schedule_picker, required: false, hint: Set a Date and optional Time. Display formats update automatically based on whether Time is set. }
-                  - { name: startsAt, label: Start Showing At (Optional), widget: datetime, required: false, picker_utc: false, hint: Leave blank to show immediately. }
-                  - { name: expiresAt, label: Expiration Date & Time (Auto-Delete), widget: datetime, required: true, picker_utc: false, hint: Hidden at this time and automatically deleted from data/announcements.json. }
+                  - { name: schedule, label: Date/Time, widget: schedule_picker, include_expiration: true, required: true }
 
               - name: service-time
                 label: Service Time Change
                 widget: object
-                summary: "Service Time: {{fields.title}}"
+                summary: "Service Time Change: {{fields.message}}"
                 fields:
                   - { name: id, label: ID, widget: uuid }
                   - { name: active, label: Visible on Website, widget: boolean, default: true, hint: Turn off to hide immediately without deleting. }
-                  - { name: badge, label: Badge Label, widget: string, default: "Service Time Change" }
-                  - { name: title, label: Title, widget: string, required: true }
                   - { name: message, label: Message, widget: text, required: true }
-                  - { name: schedule, label: Service Date & Time, widget: schedule_picker, required: true, hint: Required. Automatically expires after this date passes (end of day Eastern Time) unless a custom Expiration Date & Time is set below. }
-                  - { name: overrideServiceTime, label: Short Label for Service Card & Header Pill (Optional), widget: string, required: false, hint: 'Optional short override shown on the Sunday Service card (and in the header menu pill starting the Monday before this service date, e.g., "11:00 A.M. on Dec 20"). Leave blank to automatically display the Service Date & Time set above.' }
-                  - { name: startsAt, label: Start Showing At (Optional), widget: datetime, required: false, picker_utc: false, hint: Leave blank to show immediately. }
-                  - { name: expiresAt, label: Expiration Date & Time (Optional — Auto-Delete), widget: datetime, required: false, picker_utc: false, hint: Leave blank to auto-expire after the Service Date above (end of day Eastern Time). Set a custom date/time to override when this notice expires and is auto-deleted. }
+                  - { name: schedule, label: Date/Time, widget: schedule_picker, include_expiration: false, required: true }
 
               - name: event
                 label: Special Event
@@ -224,12 +216,9 @@ collections:
                 fields:
                   - { name: id, label: ID, widget: uuid }
                   - { name: active, label: Visible on Website, widget: boolean, default: true, hint: Turn off to hide immediately without deleting. }
-                  - { name: badge, label: Badge Label, widget: string, default: "Special Event" }
                   - { name: title, label: Title, widget: string, required: true }
                   - { name: message, label: Message, widget: text, required: true }
-                  - { name: schedule, label: Event Date & Time (Optional), widget: schedule_picker, required: false, hint: Set a Date and optional Time. Display formats update automatically based on whether Time is set. }
-                  - { name: startsAt, label: Start Showing At (Optional), widget: datetime, required: false, picker_utc: false, hint: Leave blank to show immediately. }
-                  - { name: expiresAt, label: Expiration Date & Time (Auto-Delete), widget: datetime, required: true, picker_utc: false, hint: Hidden at this time and automatically deleted from data/announcements.json. }
+                  - { name: schedule, label: Date/Time, widget: schedule_picker, include_expiration: true, required: true }
 
               - name: notice
                 label: General Notice
@@ -238,12 +227,9 @@ collections:
                 fields:
                   - { name: id, label: ID, widget: uuid }
                   - { name: active, label: Visible on Website, widget: boolean, default: true, hint: Turn off to hide immediately without deleting. }
-                  - { name: badge, label: Badge Label, widget: string, default: "Church Notice" }
                   - { name: title, label: Title, widget: string, required: true }
                   - { name: message, label: Message, widget: text, required: true }
-                  - { name: schedule, label: Date & Time (Optional), widget: schedule_picker, required: false, hint: Set a Date and optional Time. Display formats update automatically based on whether Time is set. }
-                  - { name: startsAt, label: Start Showing At (Optional), widget: datetime, required: false, picker_utc: false, hint: Leave blank to show immediately. }
-                  - { name: expiresAt, label: Expiration Date & Time (Auto-Delete), widget: datetime, required: true, picker_utc: false, hint: Hidden at this time and automatically deleted from data/announcements.json. }
+                  - { name: schedule, label: Date/Time, widget: schedule_picker, include_expiration: true, required: true }
 
       - name: about_intro
         label: About / Church Introduction (WYSIWYG)
@@ -302,8 +288,7 @@ collections:
                 widget: object
                 fields:
                   - { name: day, label: Worship Day, widget: string }
-                  - { name: time, label: Service Time, widget: string }
-                  - { name: shortLabel, label: Header Pill Label, widget: string }
+                  - { name: time, label: Service Time, widget: string, hint: 'Example: "10:30 AM – 12:00 PM". The header pill automatically uses the day and start time.' }
 
           - name: pastor
             label: Pastor Information

@@ -1,15 +1,14 @@
 /**
- * Custom Sveltia CMS field type: `schedule_picker`
+ * Custom Sveltia CMS field type: `schedule_picker` ("Date/Time")
  *
- * Gives church admins a reactive Date + optional Time picker whose Display Format
- * choices update live whenever Date or Time is changed or cleared:
- *   - No Time set -> ONLY Date-Only formats are offered (rendered with the picked date)
- *   - Time set    -> Date + Time formats are offered (rendered with the picked date & time)
- *
- * Saves clean JSON compatible with js/site.js and scripts/prune-announcements.mjs:
- *   - Date only:     { mode: "date_only", date: "YYYY-MM-DD", displayFormat: "..." }
- *   - Date and time: { mode: "date_and_time", dateTime: "YYYY-MM-DDTHH:mm", displayFormat: "..." }
- *   - Unset:         null
+ * Unified widget containing (in order):
+ *   1. Date/Time (Date + optional Time + live website preview)
+ *        - Date only:     "Friday, December 10"
+ *        - Date and time: "Friday, December 10 at 6:00 PM"
+ *   2. Start Showing At (optional datetime-local with Clear button)
+ *   3. Expires At (editable datetime-local with Clear button on urgent/event/notice,
+ *      auto-filled/updated to 11:59 PM when Date/Time changes; automatic end-of-day
+ *      note with no input on service-time).
  */
 
 (function () {
@@ -22,389 +21,445 @@
     return;
   }
 
-const DATE_ONLY_FORMATS = [
-  'weekday_long_year',
-  'weekday_long',
-  'weekday_short_year',
-  'month_long_year',
-  'month_short_year',
-  'numeric',
-];
-
-const DATE_TIME_FORMATS = [
-  'weekday_long_year_time',
-  'weekday_long_time',
-  'weekday_short_dot_time',
-  'month_long_year_time',
-  'month_short_dot_time',
-  'numeric_time',
-];
-
-const TO_TIME_FORMAT = {
-  weekday_long_year: 'weekday_long_year_time',
-  weekday_long: 'weekday_long_time',
-  weekday_short_year: 'weekday_short_dot_time',
-  month_long_year: 'month_long_year_time',
-  month_short_year: 'month_short_dot_time',
-  numeric: 'numeric_time',
-};
-
-const TO_DATE_FORMAT = {
-  weekday_long_year_time: 'weekday_long_year',
-  weekday_long_time: 'weekday_long',
-  weekday_short_dot_time: 'weekday_short_year',
-  month_long_year_time: 'month_long_year',
-  month_short_dot_time: 'month_short_year',
-  numeric_time: 'numeric',
-};
-
-function toPlainObject(val) {
-  if (!val) return {};
-  if (typeof val.toJS === 'function') return val.toJS();
-  if (typeof val === 'object') return { ...val };
-  return {};
-}
-
-function extractParts(rawVal) {
-  const obj = toPlainObject(rawVal);
-  let date = '';
-  let time = '';
-  let displayFormat = typeof obj.displayFormat === 'string' ? obj.displayFormat : '';
-
-  if (obj.mode === 'date_and_time' || (obj.dateTime && obj.mode !== 'date_only')) {
-    const dt = String(obj.dateTime || '').trim();
-    const m = dt.match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}))?/);
-    if (m) {
-      date = m[1] || '';
-      time = m[2] || '';
-    }
-  } else if (obj.date) {
-    const d = String(obj.date || '').trim();
-    const m = d.match(/^(\d{4}-\d{2}-\d{2})/);
-    if (m) date = m[1];
+  function toPlainObject(val) {
+    if (!val) return {};
+    if (typeof val.toJS === 'function') return val.toJS();
+    if (typeof val === 'object') return { ...val };
+    return {};
   }
 
-  return { date, time, displayFormat };
-}
+  function normalizeDateTimeLocal(raw) {
+    if (!raw || typeof raw !== 'string') return '';
+    const m = raw.trim().match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/);
+    if (m) return `${m[1]}T${m[2]}`;
+    const d = raw.trim().match(/^(\d{4}-\d{2}-\d{2})$/);
+    if (d) return `${d[1]}T23:59`;
+    return '';
+  }
 
-function formatPreview(dateStr, timeStr, fmt) {
-  if (!dateStr) return '';
-  const parts = dateStr.split('-').map(Number);
-  if (parts.length !== 3 || parts.some(Number.isNaN)) return '';
-  const [y, m, d] = parts;
+  function extractParts(rawVal) {
+    const obj = toPlainObject(rawVal);
+    let date = '';
+    let time = '';
+    const startsAt = normalizeDateTimeLocal(obj.startsAt || '');
+    const expiresAt = normalizeDateTimeLocal(obj.expiresAt || '');
 
-  if (timeStr) {
-    const tParts = timeStr.split(':').map(Number);
-    const hh = Number.isNaN(tParts[0]) ? 12 : tParts[0];
-    const mm = Number.isNaN(tParts[1]) ? 0 : tParts[1];
-    const dt = new Date(y, m - 1, d, hh, mm, 0);
+    if (obj.mode === 'date_and_time' || (obj.dateTime && obj.mode !== 'date_only' && obj.mode !== 'none')) {
+      const dt = String(obj.dateTime || '').trim();
+      const m = dt.match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}))?/);
+      if (m) {
+        date = m[1] || '';
+        time = m[2] || '';
+      }
+    } else if (obj.date && obj.mode !== 'none') {
+      const d = String(obj.date || '').trim();
+      const m = d.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (m) date = m[1];
+    }
+
+    return { date, time, startsAt, expiresAt };
+  }
+
+  function formatTimeMeridiem(dt) {
+    return dt
+      .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })
+      .replace(/[\s\u00a0\u202f]*AM$/i, ' AM')
+      .replace(/[\s\u00a0\u202f]*PM$/i, ' PM');
+  }
+
+  function formatPreview(dateStr, timeStr) {
+    if (!dateStr) return '';
+    const parts = dateStr.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return '';
+    const [y, m, d] = parts;
+
+    if (timeStr) {
+      const tParts = timeStr.split(':').map(Number);
+      const hh = Number.isNaN(tParts[0]) ? 12 : tParts[0];
+      const mm = Number.isNaN(tParts[1]) ? 0 : tParts[1];
+      const dt = new Date(y, m - 1, d, hh, mm, 0);
+      if (Number.isNaN(dt.getTime())) return '';
+      const dateText = dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+      return `${dateText} at ${formatTimeMeridiem(dt)}`;
+    }
+
+    const dt = new Date(y, m - 1, d, 12, 0, 0);
     if (Number.isNaN(dt.getTime())) return '';
+    return dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  }
 
-    const timeFormatted = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-    const dp = (opts) => dt.toLocaleDateString('en-US', opts);
+  function buildPayload(date, time, startsAt, expiresAt, includeExpiration) {
+    const cleanStarts = normalizeDateTimeLocal(startsAt);
+    const cleanExp = includeExpiration ? normalizeDateTimeLocal(expiresAt) : '';
 
-    switch (fmt) {
-      case 'weekday_long_year_time':
-        return `${dp({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} at ${timeFormatted}`;
-      case 'weekday_long_time':
-        return `${dp({ weekday: 'long', month: 'long', day: 'numeric' })} at ${timeFormatted}`;
-      case 'weekday_short_dot_time':
-        return `${dp({ weekday: 'short', month: 'short', day: 'numeric' })} · ${timeFormatted}`;
-      case 'month_long_year_time':
-        return `${dp({ month: 'long', day: 'numeric', year: 'numeric' })} at ${timeFormatted}`;
-      case 'month_short_dot_time':
-        return `${dp({ month: 'short', day: 'numeric', year: 'numeric' })} · ${timeFormatted}`;
-      case 'numeric_time':
-        return `${dp({ month: 'numeric', day: 'numeric', year: 'numeric' })} · ${timeFormatted}`;
-      default:
-        return `${dp({ weekday: 'long', month: 'long', day: 'numeric' })} at ${timeFormatted}`;
+    if (!date) {
+      if (cleanStarts || cleanExp) {
+        const payload = { mode: 'none' };
+        if (cleanStarts) payload.startsAt = cleanStarts;
+        if (cleanExp) payload.expiresAt = cleanExp;
+        return payload;
+      }
+      return null;
     }
+
+    const payload = time
+      ? { mode: 'date_and_time', dateTime: `${date}T${time}` }
+      : { mode: 'date_only', date };
+
+    if (cleanStarts) payload.startsAt = cleanStarts;
+    if (cleanExp) payload.expiresAt = cleanExp;
+
+    return payload;
   }
 
-  const dt = new Date(y, m - 1, d, 12, 0, 0);
-  if (Number.isNaN(dt.getTime())) return '';
-  const dp = (opts) => dt.toLocaleDateString('en-US', opts);
-
-  switch (fmt) {
-    case 'weekday_long_year':
-      return dp({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-    case 'weekday_long':
-      return dp({ weekday: 'long', month: 'long', day: 'numeric' });
-    case 'weekday_short_year':
-      return dp({ weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-    case 'month_long_year':
-      return dp({ month: 'long', day: 'numeric', year: 'numeric' });
-    case 'month_short_year':
-      return dp({ month: 'short', day: 'numeric', year: 'numeric' });
-    case 'numeric':
-      return dp({ month: 'numeric', day: 'numeric', year: 'numeric' });
-    default:
-      return dp({ weekday: 'long', month: 'long', day: 'numeric' });
-  }
-}
-
-function normalizeFormatForMode(currentFormat, hasTime) {
-  if (hasTime) {
-    if (DATE_TIME_FORMATS.includes(currentFormat)) return currentFormat;
-    return TO_TIME_FORMAT[currentFormat] || 'weekday_long_time';
-  }
-  if (DATE_ONLY_FORMATS.includes(currentFormat)) return currentFormat;
-  return TO_DATE_FORMAT[currentFormat] || 'weekday_long';
-}
-
-function buildPayload(date, time, displayFormat) {
-  if (!date) return null;
-  const hasTime = Boolean(time);
-  const safeFormat = normalizeFormatForMode(displayFormat, hasTime);
-
-  if (hasTime) {
-    return {
-      mode: 'date_and_time',
-      dateTime: `${date}T${time}`,
-      displayFormat: safeFormat,
-    };
-  }
-  return {
-    mode: 'date_only',
-    date,
-    displayFormat: safeFormat,
+  const styles = {
+    box: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '12px',
+      padding: '14px',
+      borderRadius: '8px',
+      border: '1px solid var(--sui-control-border-color, #cfd4d8)',
+      background: 'var(--sui-secondary-background-color, rgba(127,127,127,0.06))',
+    },
+    row: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+      gap: '12px',
+      alignItems: 'end',
+    },
+    col: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '5px',
+    },
+    label: {
+      fontSize: '12px',
+      fontWeight: '600',
+      opacity: '0.88',
+    },
+    hint: {
+      fontSize: '12px',
+      opacity: '0.72',
+      lineHeight: '1.4',
+    },
+    inputRow: {
+      display: 'flex',
+      gap: '6px',
+      alignItems: 'center',
+    },
+    input: {
+      flex: '1',
+      minWidth: '0',
+      height: '36px',
+      padding: '0 10px',
+      borderRadius: '6px',
+      border: '1px solid var(--sui-control-border-color, #bfc6cc)',
+      background: 'var(--sui-textbox-background-color, #ffffff)',
+      color: 'var(--sui-primary-foreground-color, #1a2320)',
+      fontSize: '14px',
+    },
+    clearBtn: {
+      height: '36px',
+      padding: '0 10px',
+      borderRadius: '6px',
+      border: '1px solid var(--sui-control-border-color, #bfc6cc)',
+      background: 'transparent',
+      color: 'inherit',
+      fontSize: '12px',
+      fontWeight: '600',
+      cursor: 'pointer',
+      whiteSpace: 'nowrap',
+    },
+    preview: {
+      fontSize: '13px',
+      padding: '8px 10px',
+      borderRadius: '6px',
+      background: 'rgba(26, 49, 42, 0.08)',
+      border: '1px solid rgba(26, 49, 42, 0.16)',
+    },
+    divider: {
+      borderTop: '1px solid var(--sui-control-border-color, rgba(127,127,127,0.22))',
+      paddingTop: '12px',
+    },
   };
-}
 
-const styles = {
-  box: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px',
-    padding: '14px',
-    borderRadius: '8px',
-    border: '1px solid var(--sui-control-border-color, #cfd4d8)',
-    background: 'var(--sui-secondary-background-color, rgba(127,127,127,0.06))',
-  },
-  row: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
-    gap: '12px',
-    alignItems: 'end',
-  },
-  col: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '5px',
-  },
-  label: {
-    fontSize: '12px',
-    fontWeight: '600',
-    opacity: '0.85',
-  },
-  inputRow: {
-    display: 'flex',
-    gap: '6px',
-    alignItems: 'center',
-  },
-  input: {
-    flex: '1',
-    minWidth: '0',
-    height: '36px',
-    padding: '0 10px',
-    borderRadius: '6px',
-    border: '1px solid var(--sui-control-border-color, #bfc6cc)',
-    background: 'var(--sui-textbox-background-color, #ffffff)',
-    color: 'var(--sui-primary-foreground-color, #1a2320)',
-    fontSize: '14px',
-  },
-  clearBtn: {
-    height: '36px',
-    padding: '0 10px',
-    borderRadius: '6px',
-    border: '1px solid var(--sui-control-border-color, #bfc6cc)',
-    background: 'transparent',
-    color: 'inherit',
-    fontSize: '12px',
-    fontWeight: '600',
-    cursor: 'pointer',
-    whiteSpace: 'nowrap',
-  },
-  preview: {
-    fontSize: '13px',
-    padding: '8px 10px',
-    borderRadius: '6px',
-    background: 'rgba(26, 49, 42, 0.08)',
-    border: '1px solid rgba(26, 49, 42, 0.16)',
-  },
-};
-
-const ScheduleControl = createClass({
-  isValid(val, field) {
-    const fieldObj = field || this.props.field;
+  function getConfigFlags(fieldObj) {
+    const includeExpiration = Boolean(fieldObj?.get?.('include_expiration'));
     const rawRequired = fieldObj?.get?.('required');
     const required = rawRequired === undefined ? true : Boolean(rawRequired);
-    const { date } = extractParts(val !== undefined ? val : this.props.value);
-    if (required && !date) {
-      return { error: { message: 'Please select a date.' } };
-    }
-    return true;
-  },
+    return { includeExpiration, required };
+  }
 
-  emit(nextDate, nextTime, nextFormat) {
-    this.props.onChange(buildPayload(nextDate, nextTime, nextFormat));
-  },
+  const ScheduleControl = createClass({
+    isValid(val, field) {
+      const { includeExpiration, required } = getConfigFlags(field || this.props.field);
+      const { date, expiresAt } = extractParts(val !== undefined ? val : this.props.value);
 
-  handleDateChange(e) {
-    const nextDate = e.target.value || '';
-    const { time, displayFormat } = extractParts(this.props.value);
-    // Clearing date clears both date & time
-    this.emit(nextDate, nextDate ? time : '', displayFormat);
-  },
+      if (includeExpiration) {
+        if (required && !expiresAt) {
+          return { error: { message: 'Please set an expiration date and time.' } };
+        }
+        return true;
+      }
 
-  handleTimeChange(e) {
-    const nextTime = e.target.value || '';
-    const { date, displayFormat } = extractParts(this.props.value);
-    this.emit(date, nextTime, displayFormat);
-  },
+      if (required && !date) {
+        return { error: { message: 'Please select a service date.' } };
+      }
+      return true;
+    },
 
-  handleClearTime() {
-    const { date, displayFormat } = extractParts(this.props.value);
-    this.emit(date, '', displayFormat);
-  },
+    emit(nextDate, nextTime, nextStartsAt, nextExpiresAt) {
+      const { includeExpiration } = getConfigFlags(this.props.field);
+      this.props.onChange(buildPayload(nextDate, nextTime, nextStartsAt, nextExpiresAt, includeExpiration));
+    },
 
-  handleClearAll() {
-    this.props.onChange(null);
-  },
+    handleDateChange(e) {
+      const nextDate = e.target.value || '';
+      const { includeExpiration } = getConfigFlags(this.props.field);
+      const { time, startsAt, expiresAt } = extractParts(this.props.value);
+      const nextTime = nextDate ? time : '';
+      const nextExpiresAt = includeExpiration
+        ? (nextDate ? `${nextDate}T23:59` : expiresAt)
+        : '';
+      this.emit(nextDate, nextTime, startsAt, nextExpiresAt);
+    },
 
-  handleFormatChange(e) {
-    const nextFormat = e.target.value;
-    const { date, time } = extractParts(this.props.value);
-    this.emit(date, time, nextFormat);
-  },
+    handleTimeChange(e) {
+      const nextTime = e.target.value || '';
+      const { includeExpiration } = getConfigFlags(this.props.field);
+      const { date, startsAt, expiresAt } = extractParts(this.props.value);
+      const nextExpiresAt = includeExpiration
+        ? (date ? `${date}T23:59` : expiresAt)
+        : '';
+      this.emit(date, nextTime, startsAt, nextExpiresAt);
+    },
 
-  render() {
-    const { date, time, displayFormat } = extractParts(this.props.value);
-    const rawRequired = this.props.field?.get?.('required');
-    const required = rawRequired === undefined ? true : Boolean(rawRequired);
-    const hasDate = Boolean(date);
-    const hasTime = Boolean(date && time);
-    const activeFormat = normalizeFormatForMode(displayFormat, hasTime);
-    const formatKeys = hasTime ? DATE_TIME_FORMATS : DATE_ONLY_FORMATS;
-    const previewText = hasDate ? formatPreview(date, hasTime ? time : '', activeFormat) : '';
+    handleClearTime() {
+      const { includeExpiration } = getConfigFlags(this.props.field);
+      const { date, startsAt, expiresAt } = extractParts(this.props.value);
+      const nextExpiresAt = includeExpiration
+        ? (date ? `${date}T23:59` : expiresAt)
+        : '';
+      this.emit(date, '', startsAt, nextExpiresAt);
+    },
 
-    return h(
-      'div',
-      { style: styles.box },
-      h(
+    handleClearDate() {
+      const { includeExpiration } = getConfigFlags(this.props.field);
+      const { startsAt, expiresAt } = extractParts(this.props.value);
+      this.emit('', '', startsAt, includeExpiration ? expiresAt : '');
+    },
+
+    handleStartsAtChange(e) {
+      const nextStartsAt = e.target.value || '';
+      const { date, time, expiresAt } = extractParts(this.props.value);
+      this.emit(date, time, nextStartsAt, expiresAt);
+    },
+
+    handleClearStartsAt() {
+      const { date, time, expiresAt } = extractParts(this.props.value);
+      this.emit(date, time, '', expiresAt);
+    },
+
+    handleExpiresAtChange(e) {
+      const nextExpiresAt = e.target.value || '';
+      const { date, time, startsAt } = extractParts(this.props.value);
+      this.emit(date, time, startsAt, nextExpiresAt);
+    },
+
+    handleClearExpiresAt() {
+      const { date, time, startsAt } = extractParts(this.props.value);
+      this.emit(date, time, startsAt, '');
+    },
+
+    render() {
+      const { includeExpiration, required } = getConfigFlags(this.props.field);
+      const { date, time, startsAt, expiresAt } = extractParts(this.props.value);
+      const hasDate = Boolean(date);
+      const hasTime = Boolean(date && time);
+      const dateRequired = !includeExpiration && required;
+      const previewText = hasDate ? formatPreview(date, hasTime ? time : '') : '';
+
+      return h(
         'div',
-        { style: styles.row },
-        // Date field
+        { style: styles.box },
+        // 1. Date / Time
         h(
           'div',
-          { style: styles.col },
-          h('label', { htmlFor: `${this.props.forID}-date`, style: styles.label }, required ? 'Date *' : 'Date'),
+          { style: styles.row },
+          h(
+            'div',
+            { style: styles.col },
+            h(
+              'label',
+              { htmlFor: `${this.props.forID}-date`, style: styles.label },
+              dateRequired ? 'Date *' : 'Date (Optional)'
+            ),
+            h(
+              'div',
+              { style: styles.inputRow },
+              h('input', {
+                id: `${this.props.forID}-date`,
+                type: 'date',
+                value: date,
+                onChange: this.handleDateChange,
+                style: styles.input,
+              }),
+              !dateRequired && hasDate
+                ? h(
+                    'button',
+                    {
+                      type: 'button',
+                      onClick: this.handleClearDate,
+                      style: styles.clearBtn,
+                      title: 'Clear date and time',
+                    },
+                    'Clear'
+                  )
+                : null
+            )
+          ),
+
+          h(
+            'div',
+            { style: styles.col },
+            h('label', { htmlFor: `${this.props.forID}-time`, style: styles.label }, 'Time (Optional — Eastern Time)'),
+            h(
+              'div',
+              { style: styles.inputRow },
+              h('input', {
+                id: `${this.props.forID}-time`,
+                type: 'time',
+                value: hasDate ? time : '',
+                disabled: !hasDate,
+                onChange: this.handleTimeChange,
+                style: { ...styles.input, opacity: hasDate ? 1 : 0.55 },
+              }),
+              hasTime
+                ? h(
+                    'button',
+                    {
+                      type: 'button',
+                      onClick: this.handleClearTime,
+                      style: styles.clearBtn,
+                      title: 'Remove time',
+                    },
+                    'Clear time'
+                  )
+                : null
+            )
+          )
+        ),
+
+        // Live formatted preview
+        previewText
+          ? h(
+              'div',
+              { style: styles.preview },
+              h('strong', null, 'Shown on website: '),
+              h('span', null, previewText)
+            )
+          : null,
+
+        // 2. Start Showing At (optional, clearable)
+        h(
+          'div',
+          { style: { ...styles.col, ...styles.divider } },
+          h(
+            'label',
+            { htmlFor: `${this.props.forID}-starts`, style: styles.label },
+            'Start Showing At (Optional — Eastern Time)'
+          ),
           h(
             'div',
             { style: styles.inputRow },
             h('input', {
-              id: `${this.props.forID}-date`,
-              type: 'date',
-              value: date,
-              onChange: this.handleDateChange,
+              id: `${this.props.forID}-starts`,
+              type: 'datetime-local',
+              value: startsAt,
+              onChange: this.handleStartsAtChange,
               style: styles.input,
             }),
-            !required && hasDate
+            startsAt
               ? h(
                   'button',
                   {
                     type: 'button',
-                    onClick: this.handleClearAll,
+                    onClick: this.handleClearStartsAt,
                     style: styles.clearBtn,
-                    title: 'Clear date and time',
+                    title: 'Clear start date and time',
                   },
                   'Clear'
                 )
               : null
-          )
-        ),
-
-        // Time (optional) field
-        h(
-          'div',
-          { style: styles.col },
-          h('label', { htmlFor: `${this.props.forID}-time`, style: styles.label }, 'Time (Optional — Eastern Time)'),
+          ),
           h(
             'div',
-            { style: styles.inputRow },
-            h('input', {
-              id: `${this.props.forID}-time`,
-              type: 'time',
-              value: hasDate ? time : '',
-              disabled: !hasDate,
-              onChange: this.handleTimeChange,
-              style: { ...styles.input, opacity: hasDate ? 1 : 0.55 },
-            }),
-            hasTime
-              ? h(
-                  'button',
-                  {
-                    type: 'button',
-                    onClick: this.handleClearTime,
-                    style: styles.clearBtn,
-                    title: 'Remove time (switch to date-only formats)',
-                  },
-                  'Clear time'
-                )
-              : null
+            { style: styles.hint },
+            'Leave blank to start showing immediately on the website. Set a date and time to keep this hidden until then.'
           )
-        )
-      ),
-
-      // Reactive Display Format dropdown
-      h(
-        'div',
-        { style: styles.col },
-        h(
-          'label',
-          { htmlFor: `${this.props.forID}-format`, style: styles.label },
-          hasTime ? 'Display Format (Date & Time)' : 'Display Format (Date Only)'
         ),
-        h(
-          'select',
-          {
-            id: `${this.props.forID}-format`,
-            value: activeFormat,
-            disabled: !hasDate,
-            onChange: this.handleFormatChange,
-            style: { ...styles.input, width: '100%', opacity: hasDate ? 1 : 0.55 },
-          },
-          !hasDate
-            ? h('option', { value: '' }, 'Select a date above to choose a display format…')
-            : formatKeys.map((key) =>
-                h('option', { key, value: key }, formatPreview(date, hasTime ? time : '', key))
+
+        // 3. Expires At (editable + clearable for urgent/event/notice; automatic note for service-time)
+        includeExpiration
+          ? h(
+              'div',
+              { style: { ...styles.col, ...styles.divider } },
+              h(
+                'label',
+                { htmlFor: `${this.props.forID}-expires`, style: styles.label },
+                'Expires At * (Auto-Delete — Eastern Time)'
+              ),
+              h(
+                'div',
+                { style: styles.inputRow },
+                h('input', {
+                  id: `${this.props.forID}-expires`,
+                  type: 'datetime-local',
+                  value: expiresAt,
+                  onChange: this.handleExpiresAtChange,
+                  style: styles.input,
+                }),
+                expiresAt
+                  ? h(
+                      'button',
+                      {
+                        type: 'button',
+                        onClick: this.handleClearExpiresAt,
+                        style: styles.clearBtn,
+                        title: 'Clear expiration date and time',
+                      },
+                      'Clear'
+                    )
+                  : null
+              ),
+              h(
+                'div',
+                { style: styles.hint },
+                'Automatically fills/updates to 11:59 PM on the date above whenever Date or Time is changed. Edit freely if it should expire earlier or later.'
               )
-        )
-      ),
+            )
+          : h(
+              'div',
+              { style: { ...styles.hint, ...styles.divider } },
+              'Expires automatically and is deleted at the end of this service day (11:59 PM Eastern Time).'
+            )
+      );
+    },
+  });
 
-      // Live formatted preview
-      previewText
-        ? h(
-            'div',
-            { style: styles.preview },
-            h('strong', null, 'Shown on website: '),
-            h('span', null, previewText)
-          )
-        : null
-    );
-  },
-});
+  const SchedulePreview = createClass({
+    render() {
+      const { date, time } = extractParts(this.props.value);
+      if (!date) return null;
+      return h('div', null, formatPreview(date, time));
+    },
+  });
 
-const SchedulePreview = createClass({
-  render() {
-    const { date, time, displayFormat } = extractParts(this.props.value);
-    if (!date) return null;
-    const hasTime = Boolean(time);
-    const text = formatPreview(date, time, normalizeFormatForMode(displayFormat, hasTime));
-    return h('div', null, text);
-  },
-});
-
-CMS.registerFieldType('schedule_picker', ScheduleControl, SchedulePreview);
-CMS.init();
+  CMS.registerFieldType('schedule_picker', ScheduleControl, SchedulePreview, {
+    properties: {
+      include_expiration: { type: 'boolean' },
+    },
+  });
+  CMS.init();
 })();

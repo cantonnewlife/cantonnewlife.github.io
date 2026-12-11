@@ -64,6 +64,16 @@ window.ChurchSite = (function () {
     });
   }
 
+  function deriveServiceShortLabel(service) {
+    if (!service || typeof service !== 'object') return '';
+    if (service.shortLabel && service.shortLabel.trim()) return service.shortLabel.trim();
+    const dayRaw = String(service.day || '').trim();
+    const dayPlural = dayRaw ? (dayRaw.endsWith('s') ? dayRaw : `${dayRaw}s`) : '';
+    const timeRaw = String(service.time || '').trim();
+    const startTime = timeRaw ? timeRaw.split(/\s*(?:–|—|-|\bto\b)\s*/i)[0].trim() : '';
+    return [dayPlural, startTime].filter(Boolean).join(' ');
+  }
+
   async function hydrateSiteData() {
     try {
       const cfg = await getConfig();
@@ -73,6 +83,29 @@ window.ChurchSite = (function () {
       const fullAddress = [address.street, address.cityStateZip]
         .filter(Boolean)
         .join(', ');
+
+      if (church.service && !church.service.shortLabel) {
+        church.service.shortLabel = deriveServiceShortLabel(church.service);
+      }
+
+      // Dynamic page title & accessible labels derived from church config
+      if (church.name) {
+        const pageTitle = document.body?.getAttribute('data-page-title');
+        if (pageTitle) {
+          document.title = `${pageTitle} — ${church.name}`;
+        }
+        document.querySelectorAll('.brand').forEach((el) => {
+          el.setAttribute('aria-label', `${church.name} Home`);
+        });
+        document.querySelectorAll('.hero-bg').forEach((el) => {
+          el.setAttribute('aria-label', `${church.name} exterior`);
+        });
+      }
+      if (church.denomination) {
+        document.querySelectorAll('.pca-badge-img').forEach((el) => {
+          el.setAttribute('alt', `${church.denomination} emblem`);
+        });
+      }
 
       // Generic text bindings: data-site="path.to.field"
       document.querySelectorAll('[data-site]').forEach((el) => {
@@ -246,8 +279,33 @@ window.ChurchSite = (function () {
     return parseNaiveInEastern(trimmed, endOfDayFallback);
   }
 
+  function getAnnouncementTitle(item) {
+    if (!item) return 'Announcement';
+    if (item.type === 'service-time') return 'Service Time Change';
+    return (item.title && item.title.trim()) || 'Announcement';
+  }
+
+  function formatTimeMeridiem(dt) {
+    return dt
+      .toLocaleTimeString('en-US', {
+        timeZone: CHURCH_TIMEZONE,
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+      })
+      .replace(/[\s\u00a0\u202f]*AM$/i, ' AM')
+      .replace(/[\s\u00a0\u202f]*PM$/i, ' PM');
+  }
+
+  function formatShortMonthDay(dt, timeZone) {
+    const month = dt.toLocaleDateString('en-US', { timeZone, month: 'short' });
+    const day = dt.toLocaleDateString('en-US', { timeZone, day: 'numeric' });
+    const monthWithDot = month === 'May' ? month : `${month}.`;
+    return `${monthWithDot} ${day}`;
+  }
+
   function getScheduleDatePart(schedule) {
-    if (!schedule || typeof schedule !== 'object') return '';
+    if (!schedule || typeof schedule !== 'object' || schedule.mode === 'none') return '';
     if (schedule.mode === 'date_only' && typeof schedule.date === 'string') {
       const m = schedule.date.trim().match(/^(\d{4}-\d{2}-\d{2})/);
       return m ? m[1] : '';
@@ -260,20 +318,27 @@ window.ChurchSite = (function () {
   function getAnnouncementExpiration(item) {
     if (!item || typeof item !== 'object') return null;
 
-    // Explicit Expiration Date & Time always takes precedence when set (including service-time overrides)
-    if (item.expiresAt) {
-      const explicit = parseTimestamp(item.expiresAt, true);
+    // Service Time Change items ALWAYS expire at the end of the service day (Eastern Time)
+    if (item.type === 'service-time') {
+      const serviceDate = getScheduleDatePart(item.schedule);
+      if (serviceDate) {
+        return parseNaiveInEastern(serviceDate, true);
+      }
+    }
+
+    const rawExpiration = item.schedule?.expiresAt || item.expiresAt;
+    if (rawExpiration) {
+      const explicit = parseTimestamp(rawExpiration, true);
       if (explicit) return explicit;
     }
 
-    // Default for service-time (and fallback): expire after the scheduled date passes (end of day Eastern Time)
     const fallbackDate = getScheduleDatePart(item.schedule);
     return fallbackDate ? parseNaiveInEastern(fallbackDate, true) : null;
   }
 
   function getScheduleSortTimestamp(item) {
     const sched = item?.schedule;
-    if (!sched || typeof sched !== 'object') return Number.POSITIVE_INFINITY;
+    if (!sched || typeof sched !== 'object' || sched.mode === 'none') return Number.POSITIVE_INFINITY;
 
     if (sched.mode === 'date_and_time' || (sched.dateTime && sched.mode !== 'date_only')) {
       const dt = parseTimestamp(sched.dateTime, false);
@@ -305,7 +370,7 @@ window.ChurchSite = (function () {
 
   function formatScheduleDisplay(item) {
     const sched = item?.schedule;
-    if (!sched || typeof sched !== 'object') {
+    if (!sched || typeof sched !== 'object' || sched.mode === 'none') {
       return item?.effectiveDate || '';
     }
 
@@ -314,28 +379,13 @@ window.ChurchSite = (function () {
     if (hasTime && sched.dateTime) {
       const dt = parseTimestamp(sched.dateTime, false);
       if (!dt) return item?.effectiveDate || '';
-
-      const tz = CHURCH_TIMEZONE;
-      const fmt = sched.displayFormat || 'weekday_long_time';
-      const timeStr = dt.toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' });
-      const datePart = (opts) => dt.toLocaleDateString('en-US', { timeZone: tz, ...opts });
-
-      switch (fmt) {
-        case 'weekday_long_year_time':
-          return `${datePart({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} at ${timeStr}`;
-        case 'weekday_long_time':
-          return `${datePart({ weekday: 'long', month: 'long', day: 'numeric' })} at ${timeStr}`;
-        case 'weekday_short_dot_time':
-          return `${datePart({ weekday: 'short', month: 'short', day: 'numeric' })} · ${timeStr}`;
-        case 'month_long_year_time':
-          return `${datePart({ month: 'long', day: 'numeric', year: 'numeric' })} at ${timeStr}`;
-        case 'month_short_dot_time':
-          return `${datePart({ month: 'short', day: 'numeric', year: 'numeric' })} · ${timeStr}`;
-        case 'numeric_time':
-          return `${datePart({ month: 'numeric', day: 'numeric', year: 'numeric' })} · ${timeStr}`;
-        default:
-          return `${datePart({ weekday: 'long', month: 'long', day: 'numeric' })} at ${timeStr}`;
-      }
+      const dateText = dt.toLocaleDateString('en-US', {
+        timeZone: CHURCH_TIMEZONE,
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+      });
+      return `${dateText} at ${formatTimeMeridiem(dt)}`;
     }
 
     const dateStr = getScheduleDatePart(sched);
@@ -344,29 +394,17 @@ window.ChurchSite = (function () {
     const noonLocal = new Date(y, m - 1, d, 12, 0, 0);
     if (Number.isNaN(noonLocal.getTime())) return item?.effectiveDate || '';
 
-    const fmt = sched.displayFormat || 'weekday_long';
-    switch (fmt) {
-      case 'weekday_long_year':
-        return noonLocal.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-      case 'weekday_long':
-        return noonLocal.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-      case 'weekday_short_year':
-        return noonLocal.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-      case 'month_long_year':
-        return noonLocal.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-      case 'month_short_year':
-        return noonLocal.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-      case 'numeric':
-        return noonLocal.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' });
-      default:
-        return noonLocal.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-    }
+    return noonLocal.toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+    });
   }
 
   function isAnnouncementVisibleNow(item, now) {
     if (!item || item.active === false) return false;
 
-    const startsAt = parseTimestamp(item.startsAt, false);
+    const startsAt = parseTimestamp(item.schedule?.startsAt || item.startsAt, false);
     if (startsAt && now < startsAt) return false;
 
     const expiresAt = getAnnouncementExpiration(item);
@@ -376,7 +414,8 @@ window.ChurchSite = (function () {
   }
 
   function getAnnouncementKey(item) {
-    return item.id || `${item.title || 'notice'}::${item.expiresAt || getScheduleDatePart(item.schedule) || ''}`;
+    const exp = item.schedule?.expiresAt || item.expiresAt || getScheduleDatePart(item.schedule) || '';
+    return item.id || `${getAnnouncementTitle(item)}::${exp}`;
   }
 
   const DISMISSED_STORAGE_KEY = 'nlpc_dismissed_announcements';
@@ -401,13 +440,14 @@ window.ChurchSite = (function () {
   function renderAnnouncementCardHtml(item, { dismissible = true } = {}) {
     const key = getAnnouncementKey(item);
     const typeClass = `type-${escapeHtml(item.type || 'notice')}`;
+    const displayTitle = getAnnouncementTitle(item);
     const displayDate = formatScheduleDisplay(item);
     const dismissBtn = dismissible
       ? `
         <button
           type="button"
           class="announcement-dismiss"
-          aria-label="Dismiss ${escapeHtml(item.title || 'announcement')} for this visit"
+          aria-label="Dismiss ${escapeHtml(displayTitle)} for this visit"
           title="Hide for this visit"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -422,10 +462,9 @@ window.ChurchSite = (function () {
       <div class="announcement-item ${typeClass}" data-announcement-id="${escapeHtml(key)}">
         <div class="announcement-body">
           <div class="announcement-meta">
-            <span class="announcement-badge">${escapeHtml(item.badge || 'Announcement')}</span>
+            <span class="announcement-badge">${escapeHtml(displayTitle)}</span>
             ${displayDate ? `<span class="announcement-date">${escapeHtml(displayDate)}</span>` : ''}
           </div>
-          <p class="announcement-title">${escapeHtml(item.title)}</p>
           <p class="announcement-text">${escapeHtml(item.message)}</p>
         </div>
         ${dismissBtn}
@@ -591,51 +630,26 @@ window.ChurchSite = (function () {
     return scored[0].item;
   }
 
-  function getServiceTimeCardLabel(item) {
+  function formatServiceTimeShortLabel(item) {
     if (!item) return '';
-    if (item.overrideServiceTime && item.overrideServiceTime.trim()) {
-      return item.overrideServiceTime.trim();
-    }
-    return formatScheduleDisplay(item) || item.title || '';
-  }
-
-  function getServiceTimePillLabel(item) {
-    if (!item) return '';
-    if (item.overrideServiceTime && item.overrideServiceTime.trim()) {
-      return item.overrideServiceTime.trim();
-    }
     const sched = item.schedule;
-    if (sched && typeof sched === 'object') {
+    if (sched && typeof sched === 'object' && sched.mode !== 'none') {
       const hasTime = sched.mode === 'date_and_time' || (Boolean(sched.dateTime) && sched.mode !== 'date_only');
       if (hasTime && sched.dateTime) {
         const dt = parseTimestamp(sched.dateTime, false);
         if (dt) {
-          const shortDate = dt.toLocaleDateString('en-US', {
-            timeZone: CHURCH_TIMEZONE,
-            month: 'short',
-            day: 'numeric',
-          });
-          const shortTime = dt.toLocaleTimeString('en-US', {
-            timeZone: CHURCH_TIMEZONE,
-            hour: 'numeric',
-            minute: '2-digit',
-          });
-          return `${shortDate} · ${shortTime}`;
+          return `${formatTimeMeridiem(dt)} on ${formatShortMonthDay(dt, CHURCH_TIMEZONE)}`;
         }
       }
       const datePart = getScheduleDatePart(sched);
       if (datePart) {
         const dt = new Date(`${datePart}T12:00:00Z`);
         if (!Number.isNaN(dt.getTime())) {
-          return dt.toLocaleDateString('en-US', {
-            timeZone: 'UTC',
-            month: 'short',
-            day: 'numeric',
-          });
+          return formatShortMonthDay(dt, 'UTC');
         }
       }
     }
-    return formatScheduleDisplay(item) || item.title || '';
+    return formatScheduleDisplay(item) || getAnnouncementTitle(item);
   }
 
   function isServiceTimeInNextServiceWindow(item, now = new Date()) {
@@ -660,13 +674,12 @@ window.ChurchSite = (function () {
 
   function applyServiceTimeOverride(closestChange, now = new Date()) {
     if (!closestChange) return;
-    const cardLabel = getServiceTimeCardLabel(closestChange);
-    const pillLabel = getServiceTimePillLabel(closestChange);
-    if (!cardLabel && !pillLabel) return;
+    const shortLabel = formatServiceTimeShortLabel(closestChange);
+    if (!shortLabel) return;
 
     // 1. Update Sunday Service card badge (index.html) for the closest active service-time change
     document.querySelectorAll('[data-service-override]').forEach((slot) => {
-      slot.textContent = `Schedule Update: ${cardLabel}`;
+      slot.textContent = `Schedule Update: ${shortLabel}`;
       slot.hidden = false;
     });
 
@@ -674,7 +687,7 @@ window.ChurchSite = (function () {
     //    (from Monday 12:00 AM Eastern Time before the service change date through the end of that date)
     if (!isServiceTimeInNextServiceWindow(closestChange, now)) return;
 
-    const fullDescription = `Service Time Change: ${cardLabel}${closestChange.title ? ` — ${closestChange.title}` : ''}`;
+    const fullDescription = `Service Time Change: ${shortLabel}`;
     document.querySelectorAll('.nav-cta').forEach((cta) => {
       const defaultSpan = cta.querySelector('[data-site="church.service.shortLabel"]');
       if (defaultSpan) defaultSpan.hidden = true;
@@ -685,7 +698,7 @@ window.ChurchSite = (function () {
         overrideSpan.className = 'nav-cta-override';
         cta.appendChild(overrideSpan);
       }
-      overrideSpan.innerHTML = `<span class="nav-cta-tag">Updated</span><span>${escapeHtml(pillLabel)}</span>`;
+      overrideSpan.innerHTML = `<span class="nav-cta-tag">Updated</span><span>${escapeHtml(shortLabel)}</span>`;
       cta.classList.add('has-service-override');
       cta.setAttribute('title', fullDescription);
       cta.setAttribute('aria-label', fullDescription);
@@ -698,7 +711,7 @@ window.ChurchSite = (function () {
         badge.className = 'service-override-badge mobile-service-override';
         pill.appendChild(badge);
       }
-      badge.textContent = `Schedule Update: ${cardLabel}`;
+      badge.textContent = `Schedule Update: ${shortLabel}`;
       pill.classList.add('has-service-override');
     });
   }

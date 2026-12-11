@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
  * Automatically deletes obsolete announcements from data/announcements.json:
- *   - If `expiresAt` is set on any item (including `service-time`), it expires at `expiresAt`.
- *   - If `expiresAt` is omitted/blank (the default for `service-time`), it expires after its
- *     scheduled date passes (end of day in America/New_York Eastern Time).
+ *   - `service-time` items ALWAYS expire at the end of their scheduled service day
+ *     (11:59:59 PM in America/New_York Eastern Time).
+ *   - `urgent`, `event`, and `notice` items expire at `schedule.expiresAt` (or top-level
+ *     `expiresAt`), defaulting to end of their scheduled date if omitted.
  *
  * Usage:
  *   node scripts/prune-announcements.mjs
@@ -25,7 +26,7 @@ export function parseExpiration(value) {
 }
 
 function extractScheduleDate(schedule) {
-  if (!schedule || typeof schedule !== 'object') return '';
+  if (!schedule || typeof schedule !== 'object' || schedule.mode === 'none') return '';
   if (schedule.mode === 'date_only' && typeof schedule.date === 'string') {
     const m = schedule.date.trim().match(/^(\d{4}-\d{2}-\d{2})/);
     return m ? m[1] : '';
@@ -38,13 +39,20 @@ function extractScheduleDate(schedule) {
 export function getItemExpiration(item) {
   if (!item || typeof item !== 'object') return null;
 
-  // Explicit Expiration Date & Time always takes precedence when set (including service-time overrides)
-  if (item.expiresAt) {
-    const explicit = parseExpiration(item.expiresAt);
+  // Service Time Change items ALWAYS expire at the end of the service day (Eastern Time)
+  if (item.type === 'service-time') {
+    const serviceDate = extractScheduleDate(item.schedule);
+    if (serviceDate) {
+      return parseChurchTimestamp(serviceDate, { endOfDay: true });
+    }
+  }
+
+  const rawExpiration = item.schedule?.expiresAt || item.expiresAt;
+  if (rawExpiration) {
+    const explicit = parseExpiration(rawExpiration);
     if (explicit) return explicit;
   }
 
-  // Default for service-time (and fallback): expire after the scheduled date passes (end of day Eastern Time)
   const fallbackDate = extractScheduleDate(item.schedule);
   return fallbackDate ? parseChurchTimestamp(fallbackDate, { endOfDay: true }) : null;
 }

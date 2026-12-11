@@ -16,8 +16,7 @@
     "phoneNote": "Church Answering Machine",
     "service": {
       "day": "Sunday",
-      "time": "10:30 A.M. – Noon",
-      "shortLabel": "Sundays 10:30 AM"
+      "time": "10:30 AM – 12:00 PM"
     }
   },
   "pastor": {

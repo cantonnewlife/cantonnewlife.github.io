@@ -1,34 +1,28 @@
 {
   "announcements": [
     {
-      "id": "02c375d1-4f0e-447d-9285-53bea1f3eece",
       "type": "event",
+      "id": "02c375d1-4f0e-447d-9285-53bea1f3eece",
       "active": true,
-      "badge": "Special Event",
       "title": "Christmas Festive Dinner",
-      "message": "On Friday, December 18th at 6:00 p.m. we will have our annual Festive Christmas Dinner here at the church. Please join us for a delicious meal, Christmas carols and gifts for the children. Feel free to invite family members or a friend.\n\nSign-up sheets for the Christmas dinner are on the table in the foyer.",
+      "message": "On Friday, December 18th at 6:00 PM we will have our annual Festive Christmas Dinner here at the church. Please join us for a delicious meal, Christmas carols and gifts for the children. Feel free to invite family members or a friend.\n\nSign-up sheets for the Christmas dinner are on the table in the foyer.",
       "schedule": {
         "mode": "date_and_time",
         "dateTime": "2026-12-18T18:00",
-        "displayFormat": "weekday_long_time"
-      },
-      "startsAt": "",
-      "expiresAt": "2026-12-18T21:00:00"
+        "expiresAt": "2026-12-18T21:00"
+      }
     },
     {
-      "id": "4cd978a8-06c9-4ec9-b0fd-66cd83d4d180",
       "type": "notice",
+      "id": "4cd978a8-06c9-4ec9-b0fd-66cd83d4d180",
       "active": true,
-      "badge": "Upcoming Meeting",
       "title": "Annual Congregational Meeting",
-      "message": "Our Annual Congregational Meeting will be held on Sunday, January 10 almost immediately after our morning worship service (approximately 12:00 noon). Mark that date on your calendars.",
+      "message": "Our Annual Congregational Meeting will be held on Sunday, January 10 almost immediately after our morning worship service (approximately 12:00 PM). Mark that date on your calendars.",
       "schedule": {
         "mode": "date_and_time",
         "dateTime": "2027-01-10T12:00",
-        "displayFormat": "weekday_long_time"
-      },
-      "startsAt": "",
-      "expiresAt": "2027-01-10T13:00:00"
+        "expiresAt": "2027-01-10T13:00"
+      }
     }
   ]
 }

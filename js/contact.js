@@ -21,6 +21,7 @@
   let formConfig = null;
   let pastorEmail = '';
   let pastorDisplayName = 'our Pastor';
+  let churchShortName = 'Church';
   let turnstileWidgetId = null;
 
   // Behavioral & verification state (kept strictly in closure, never on DOM/window)
@@ -526,7 +527,7 @@
       const body = {
         access_key: formConfig.web3formsAccessKey,
         subject: `New Church Website Message from ${payload.name}`,
-        from_name: 'Canton New Life Website',
+        from_name: `${churchShortName} Website`,
         name: payload.name,
         phone: payload.phone || '(not provided)',
         message: payload.message,
@@ -714,6 +715,7 @@
       formConfig = cfg.contactForm;
       pastorEmail = cfg.pastor?.email || '';
       pastorDisplayName = cfg.pastor?.displayName || 'our Pastor';
+      churchShortName = cfg.church?.shortName || cfg.church?.name || 'Church';
       if (formConfig?.turnstileSiteKey) {
         loadTurnstileIfConfigured(formConfig.turnstileSiteKey);
       }
