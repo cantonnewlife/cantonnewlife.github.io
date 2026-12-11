@@ -1,3 +1,16 @@
 {
-  "announcements": []
+  "announcements": [
+    {
+      "id": "02c375d1-4f0e-447d-9285-53bea1f3eece",
+      "active": true,
+      "type": "event",
+      "badge": "Special Event",
+      "title": "Christmas Festive Dinner",
+      "message": "On Friday, December 18th at 6:00 p.m. we will have our annual Festive Christmas Dinner here at the church. Please join us  for  a delicious meal, Christmas carols and gifts for the children. Feel free to invite family members or a friend. \n\nSign-up sheets for the Christmas dinner are on the table in the foyer.",
+      "effectiveDate": "Friday, December 18th at 6:00 p.m.",
+      "overrideServiceTime": "",
+      "startsAt": "",
+      "expiresAt": "2026-12-18T21:00:00"
+    }
+  ]
 }
