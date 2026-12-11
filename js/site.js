@@ -163,24 +163,23 @@ window.ChurchSite = (function () {
       const zeffyUrl = typeof giving.zeffyUrl === 'string' && /^https:\/\//i.test(giving.zeffyUrl.trim())
         ? giving.zeffyUrl.trim()
         : '';
+      const isZeffyLive = giving.zeffyReady === true && Boolean(zeffyUrl);
 
-      if (zeffyUrl) {
+      const comingSoonBox = document.getElementById('zeffy-coming-soon');
+      const liveActions = document.getElementById('zeffy-live-actions');
+      if (comingSoonBox) comingSoonBox.hidden = isZeffyLive;
+      if (liveActions) liveActions.hidden = !isZeffyLive;
+
+      if (isZeffyLive) {
         document.querySelectorAll('[data-zeffy-link]').forEach((el) => {
           el.href = zeffyUrl;
         });
       }
 
-      // Show a helpful prototype reminder if the sample placeholder URL is still configured
-      const placeholderNotice = document.getElementById('zeffy-placeholder-notice');
-      if (placeholderNotice) {
-        const isPlaceholder = !zeffyUrl || /(?:sample|placeholder|example)/i.test(zeffyUrl);
-        placeholderNotice.hidden = !isPlaceholder;
-      }
-
-      // Optional inline Zeffy iframe embed when zeffyEmbedUrl is configured in /admin
+      // Optional inline Zeffy iframe embed when Zeffy is live and zeffyEmbedUrl is configured in /admin
       const embedContainer = document.getElementById('zeffy-embed-container');
       const embedUrl = typeof giving.zeffyEmbedUrl === 'string' ? giving.zeffyEmbedUrl.trim() : '';
-      if (embedContainer && /^https:\/\/(?:www\.)?zeffy\.com\//i.test(embedUrl)) {
+      if (embedContainer && isZeffyLive && /^https:\/\/(?:www\.)?zeffy\.com\//i.test(embedUrl)) {
         embedContainer.innerHTML = `
           <iframe
             class="zeffy-embed-frame"

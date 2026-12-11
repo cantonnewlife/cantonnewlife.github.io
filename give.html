@@ -122,11 +122,27 @@
               <cite data-site="giving.scriptureReference">2 Corinthians 9:7</cite>
             </blockquote>
 
-            <div class="zeffy-actions">
+            <!-- Shown while Zeffy online giving is not yet live -->
+            <div id="zeffy-coming-soon" class="zeffy-coming-soon">
+              <span class="zeffy-coming-soon-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                Coming Soon
+              </span>
+              <h3 data-site="giving.comingSoonTitle">Online Giving via Zeffy Is Coming Soon</h3>
+              <p data-site="giving.comingSoonMessage">
+                We are setting up 100% fee-free online giving through Zeffy. It is not ready yet — once it is live, the donation link will be available right here. In the meantime, you are welcome to give in person during Sunday worship or by mail.
+              </p>
+            </div>
+
+            <!-- Automatically shown once zeffyReady is true and a live zeffyUrl is configured -->
+            <div id="zeffy-live-actions" class="zeffy-actions" hidden>
               <a
                 class="btn btn-primary"
                 data-zeffy-link
-                href="https://www.zeffy.com/en-US/donation-form/canton-new-life-presbyterian-church-sample"
+                href="#"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -140,11 +156,7 @@
               <span class="form-note">Opens Zeffy's secure donation page</span>
             </div>
 
-            <div id="zeffy-placeholder-notice" class="zeffy-placeholder-note" hidden>
-              <strong>Prototype Notice:</strong> This button currently uses a placeholder Zeffy URL. Update <strong>Online Giving (Zeffy)</strong> inside <code>/admin</code> (or <code>data/site-config.json</code>) with your live Zeffy donation link before publishing.
-            </div>
-
-            <!-- Automatically populates if zeffyEmbedUrl is configured in /admin -->
+            <!-- Automatically populates if zeffyReady is true and zeffyEmbedUrl is configured in /admin -->
             <div id="zeffy-embed-container" class="zeffy-embed-wrap" hidden></div>
 
             <ul class="zeffy-trust-list">
