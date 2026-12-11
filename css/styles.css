@@ -610,11 +610,22 @@ button, input, textarea, select {
   align-items: flex-start;
   justify-content: space-between;
   gap: 14px;
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.85);
   border: 1px solid #e4cf9c;
-  border-left: 4px solid var(--color-burgundy-700);
+  border-left: 4px solid var(--color-pine-800);
   border-radius: var(--radius-sm);
   padding: 13px 16px;
+}
+
+.announcement-item.type-urgent {
+  border-left-color: #b42318;
+  background: #fff9f8;
+  border-color: #f3c4be;
+}
+
+.announcement-item.type-service-time,
+.announcement-item.type-schedule-change {
+  border-left-color: #1d4e6b;
 }
 
 .announcement-item.type-notice {
@@ -647,10 +658,21 @@ button, input, textarea, select {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-burgundy-800);
-  background: var(--color-burgundy-100);
+  color: var(--color-pine-900);
+  background: var(--color-pine-100);
   padding: 3px 10px;
   border-radius: var(--radius-pill);
+}
+
+.announcement-item.type-urgent .announcement-badge {
+  color: #912018;
+  background: #fee4e2;
+}
+
+.announcement-item.type-service-time .announcement-badge,
+.announcement-item.type-schedule-change .announcement-badge {
+  color: #143a52;
+  background: #e4f1f8;
 }
 
 .announcement-item.type-notice .announcement-badge {
@@ -681,6 +703,7 @@ button, input, textarea, select {
   font-size: 0.92rem;
   color: var(--color-ink-secondary);
   margin: 0;
+  white-space: pre-line;
 }
 
 .announcement-dismiss {

@@ -246,20 +246,142 @@ window.ChurchSite = (function () {
     return parseNaiveInEastern(trimmed, endOfDayFallback);
   }
 
+  function getScheduleDatePart(schedule) {
+    if (!schedule || typeof schedule !== 'object') return '';
+    if (schedule.mode === 'date_only' && typeof schedule.date === 'string') {
+      const m = schedule.date.trim().match(/^(\d{4}-\d{2}-\d{2})/);
+      return m ? m[1] : '';
+    }
+    const raw = schedule.dateTime || schedule.date || '';
+    const m = String(raw).trim().match(/^(\d{4}-\d{2}-\d{2})/);
+    return m ? m[1] : '';
+  }
+
+  function getAnnouncementExpiration(item) {
+    if (!item || typeof item !== 'object') return null;
+
+    // Service Time Change items automatically expire after their scheduled service date passes
+    if (item.type === 'service-time') {
+      const serviceDate = getScheduleDatePart(item.schedule);
+      if (serviceDate) {
+        return parseNaiveInEastern(serviceDate, true);
+      }
+    }
+
+    if (item.expiresAt) {
+      return parseTimestamp(item.expiresAt, true);
+    }
+
+    const fallbackDate = getScheduleDatePart(item.schedule);
+    return fallbackDate ? parseNaiveInEastern(fallbackDate, true) : null;
+  }
+
+  function getScheduleSortTimestamp(item) {
+    const sched = item?.schedule;
+    if (!sched || typeof sched !== 'object') return Number.POSITIVE_INFINITY;
+
+    if (sched.mode === 'date_and_time' || (sched.dateTime && sched.mode !== 'date_only')) {
+      const dt = parseTimestamp(sched.dateTime, false);
+      return dt ? dt.getTime() : Number.POSITIVE_INFINITY;
+    }
+
+    if (sched.date) {
+      const dateStr = getScheduleDatePart(sched);
+      const dt = dateStr ? parseNaiveInEastern(dateStr, false) : null;
+      return dt ? dt.getTime() : Number.POSITIVE_INFINITY;
+    }
+
+    return Number.POSITIVE_INFINITY;
+  }
+
+  function compareAnnouncements(a, b) {
+    // Urgent items always first; all other types (service-time, event, notice) have equal weight
+    const tierA = a.type === 'urgent' ? 0 : 1;
+    const tierB = b.type === 'urgent' ? 0 : 1;
+    if (tierA !== tierB) return tierA - tierB;
+
+    // Tiebreaker: earlier scheduled date/time comes first (left-to-right in banner, top-to-bottom in notifications)
+    const tsA = getScheduleSortTimestamp(a);
+    const tsB = getScheduleSortTimestamp(b);
+    if (tsA !== tsB) return tsA - tsB;
+
+    return 0;
+  }
+
+  function formatScheduleDisplay(item) {
+    const sched = item?.schedule;
+    if (!sched || typeof sched !== 'object') {
+      return item?.effectiveDate || '';
+    }
+
+    const hasTime = sched.mode === 'date_and_time' || (Boolean(sched.dateTime) && sched.mode !== 'date_only');
+
+    if (hasTime && sched.dateTime) {
+      const dt = parseTimestamp(sched.dateTime, false);
+      if (!dt) return item?.effectiveDate || '';
+
+      const tz = CHURCH_TIMEZONE;
+      const fmt = sched.displayFormat || 'weekday_long_time';
+      const timeStr = dt.toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' });
+      const datePart = (opts) => dt.toLocaleDateString('en-US', { timeZone: tz, ...opts });
+
+      switch (fmt) {
+        case 'weekday_long_year_time':
+          return `${datePart({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} at ${timeStr}`;
+        case 'weekday_long_time':
+          return `${datePart({ weekday: 'long', month: 'long', day: 'numeric' })} at ${timeStr}`;
+        case 'weekday_short_dot_time':
+          return `${datePart({ weekday: 'short', month: 'short', day: 'numeric' })} · ${timeStr}`;
+        case 'month_long_year_time':
+          return `${datePart({ month: 'long', day: 'numeric', year: 'numeric' })} at ${timeStr}`;
+        case 'month_short_dot_time':
+          return `${datePart({ month: 'short', day: 'numeric', year: 'numeric' })} · ${timeStr}`;
+        case 'numeric_time':
+          return `${datePart({ month: 'numeric', day: 'numeric', year: 'numeric' })} · ${timeStr}`;
+        default:
+          return `${datePart({ weekday: 'long', month: 'long', day: 'numeric' })} at ${timeStr}`;
+      }
+    }
+
+    const dateStr = getScheduleDatePart(sched);
+    if (!dateStr) return item?.effectiveDate || '';
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const noonLocal = new Date(y, m - 1, d, 12, 0, 0);
+    if (Number.isNaN(noonLocal.getTime())) return item?.effectiveDate || '';
+
+    const fmt = sched.displayFormat || 'weekday_long';
+    switch (fmt) {
+      case 'weekday_long_year':
+        return noonLocal.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      case 'weekday_long':
+        return noonLocal.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+      case 'weekday_short_year':
+        return noonLocal.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      case 'month_long_year':
+        return noonLocal.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      case 'month_short_year':
+        return noonLocal.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      case 'numeric':
+        return noonLocal.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' });
+      default:
+        return noonLocal.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    }
+  }
+
   function isAnnouncementVisibleNow(item, now) {
     if (!item || item.active === false) return false;
 
     const startsAt = parseTimestamp(item.startsAt, false);
     if (startsAt && now < startsAt) return false;
 
-    const expiresAt = parseTimestamp(item.expiresAt, true);
+    const expiresAt = getAnnouncementExpiration(item);
     if (expiresAt && now >= expiresAt) return false;
 
     return true;
   }
 
   function getAnnouncementKey(item) {
-    return item.id || `${item.title || 'notice'}::${item.expiresAt || ''}`;
+    return item.id || `${item.title || 'notice'}::${item.expiresAt || getScheduleDatePart(item.schedule) || ''}`;
   }
 
   const DISMISSED_STORAGE_KEY = 'nlpc_dismissed_announcements';
@@ -284,6 +406,7 @@ window.ChurchSite = (function () {
   function renderAnnouncementCardHtml(item, { dismissible = true } = {}) {
     const key = getAnnouncementKey(item);
     const typeClass = `type-${escapeHtml(item.type || 'notice')}`;
+    const displayDate = formatScheduleDisplay(item);
     const dismissBtn = dismissible
       ? `
         <button
@@ -305,7 +428,7 @@ window.ChurchSite = (function () {
         <div class="announcement-body">
           <div class="announcement-meta">
             <span class="announcement-badge">${escapeHtml(item.badge || 'Announcement')}</span>
-            ${item.effectiveDate ? `<span class="announcement-date">${escapeHtml(item.effectiveDate)}</span>` : ''}
+            ${displayDate ? `<span class="announcement-date">${escapeHtml(displayDate)}</span>` : ''}
           </div>
           <p class="announcement-title">${escapeHtml(item.title)}</p>
           <p class="announcement-text">${escapeHtml(item.message)}</p>
@@ -460,10 +583,9 @@ window.ChurchSite = (function () {
       if (!res.ok) return [];
       const data = await res.json();
       const now = new Date();
-      const typePriority = { 'schedule-change': 0, event: 1, notice: 2 };
       const activeItems = (data.announcements || [])
         .filter((item) => isAnnouncementVisibleNow(item, now))
-        .sort((a, b) => (typePriority[a.type] ?? 3) - (typePriority[b.type] ?? 3));
+        .sort(compareAnnouncements);
 
       // Apply service time override badge if any active announcement sets one
       const override = activeItems.find((a) => a.overrideServiceTime && a.overrideServiceTime.trim());

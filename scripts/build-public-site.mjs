@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSermonsData } from './build-sermons-index.mjs';
-import { parseExpiration } from './prune-announcements.mjs';
+import { getItemExpiration } from './prune-announcements.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -79,7 +79,7 @@ function main() {
   // 5. Filter expired announcements before writing dist/data/announcements.json
   const rawAnn = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/announcements.json'), 'utf8'));
   const keptAnnouncements = (rawAnn.announcements || []).filter((item) => {
-    const exp = parseExpiration(item?.expiresAt);
+    const exp = getItemExpiration(item);
     return !(exp && now >= exp);
   });
   fs.writeFileSync(

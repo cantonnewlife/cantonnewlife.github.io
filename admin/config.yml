@@ -174,71 +174,227 @@ collections:
     description: Edit the About introduction, upcoming service announcements, service times, and pastor/contact details.
     files:
       - name: announcements
-        label: Upcoming Service Announcements
+        label: Announcements, Events & Service Changes
         file: data/announcements.json
         format: json
         description: >-
-          Post service time changes, weather notices, or special upcoming services.
-          Announcements automatically disappear at their Expiration Date & Time and
-          are permanently deleted from data/announcements.json by GitHub Actions.
+          Add Urgent alerts, Service Time Changes, Special Events, or General Notices.
+          Urgent items always appear first; all other items sort together chronologically by their Date & Time.
+          Service Time Changes expire automatically after their service date passes.
         fields:
           - name: announcements
-            label: Announcements
-            label_singular: Announcement
+            label: Items
+            label_singular: Item
             widget: list
-            summary: "{{fields.title}} (Expires: {{fields.expiresAt}})"
-            fields:
-              - name: id
-                label: Announcement ID
-                widget: uuid
-              - name: active
-                label: Visible on Website
-                widget: boolean
-                default: true
-                hint: Turn off to hide immediately without deleting.
-              - name: type
-                label: Announcement Style
-                widget: select
-                default: schedule-change
-                options:
-                  - { label: "Service Time Change / Urgent", value: "schedule-change" }
-                  - { label: "Special Event", value: "event" }
-                  - { label: "General Notice", value: "notice" }
-              - name: badge
-                label: Badge Label
-                widget: string
-                default: Upcoming Service Notice
-                hint: Short tag shown at top of the banner (e.g., Service Time Change, Weather Notice).
-              - name: title
-                label: Title
-                widget: string
-                required: true
-              - name: message
-                label: Message
-                widget: text
-                required: true
-              - name: effectiveDate
-                label: Event / Service Date (Display Text)
-                widget: string
-                required: false
-                hint: Optional human-readable date shown beside the badge (e.g., Sunday, Dec 20 at 11:00 A.M.).
-              - name: overrideServiceTime
-                label: Temporary Service Time Override
-                widget: string
-                required: false
-                hint: Optional. If filled (e.g., "11:00 A.M. this Sunday"), adds an alert badge next to the Sunday service time.
-              - name: startsAt
-                label: Start Showing At (Optional)
-                widget: datetime
-                required: false
-                picker_utc: false
-                hint: Leave blank to show immediately, or choose a future date/time to schedule it ahead.
-              - name: expiresAt
-                label: Expiration Date & Time (Auto-Delete)
-                widget: datetime
-                required: true
-                picker_utc: false
-                hint: Required. Hidden at this exact time and automatically deleted from the data file by GitHub Actions.
+            typeKey: type
+            types:
+              - name: urgent
+                label: Urgent Notice
+                widget: object
+                summary: "URGENT: {{fields.title}}"
+                fields:
+                  - { name: id, label: ID, widget: uuid }
+                  - { name: active, label: Visible on Website, widget: boolean, default: true, hint: Turn off to hide immediately without deleting. }
+                  - { name: badge, label: Badge Label, widget: string, default: "Urgent" }
+                  - { name: title, label: Title, widget: string, required: true }
+                  - { name: message, label: Message, widget: text, required: true }
+                  - name: schedule
+                    label: Date & Time (Optional)
+                    widget: object
+                    required: false
+                    typeKey: mode
+                    hint: Choose "Date Only" or "Date & Time" — display format options automatically match your choice.
+                    types:
+                      - name: date_only
+                        label: Date Only (No Time)
+                        widget: object
+                        fields:
+                          - { name: date, label: Date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: true }
+                          - name: displayFormat
+                            label: Date Display Format
+                            widget: select
+                            default: weekday_long
+                            options:
+                              - { label: "Friday, December 18, 2026", value: "weekday_long_year" }
+                              - { label: "Friday, December 18", value: "weekday_long" }
+                              - { label: "Fri, Dec 18, 2026", value: "weekday_short_year" }
+                              - { label: "December 18, 2026", value: "month_long_year" }
+                              - { label: "Dec 18, 2026", value: "month_short_year" }
+                              - { label: "12/18/2026", value: "numeric" }
+                      - name: date_and_time
+                        label: Date & Time
+                        widget: object
+                        fields:
+                          - { name: dateTime, label: Date & Time, widget: datetime, picker_utc: false, required: true }
+                          - name: displayFormat
+                            label: Date & Time Display Format
+                            widget: select
+                            default: weekday_long_time
+                            options:
+                              - { label: "Friday, December 18, 2026 at 6:00 PM", value: "weekday_long_year_time" }
+                              - { label: "Friday, December 18 at 6:00 PM", value: "weekday_long_time" }
+                              - { label: "Fri, Dec 18 · 6:00 PM", value: "weekday_short_dot_time" }
+                              - { label: "December 18, 2026 at 6:00 PM", value: "month_long_year_time" }
+                              - { label: "Dec 18, 2026 · 6:00 PM", value: "month_short_dot_time" }
+                              - { label: "12/18/2026 · 6:00 PM", value: "numeric_time" }
+                  - { name: startsAt, label: Start Showing At (Optional), widget: datetime, required: false, picker_utc: false, hint: Leave blank to show immediately. }
+                  - { name: expiresAt, label: Expiration Date & Time (Auto-Delete), widget: datetime, required: true, picker_utc: false, hint: Hidden at this time and automatically deleted from data/announcements.json. }
+
+              - name: service-time
+                label: Service Time Change
+                widget: object
+                summary: "Service Time: {{fields.title}}"
+                fields:
+                  - { name: id, label: ID, widget: uuid }
+                  - { name: active, label: Visible on Website, widget: boolean, default: true, hint: Turn off to hide immediately without deleting. }
+                  - { name: badge, label: Badge Label, widget: string, default: "Service Time Change" }
+                  - { name: title, label: Title, widget: string, required: true }
+                  - { name: message, label: Message, widget: text, required: true }
+                  - name: schedule
+                    label: Service Date & Time (Auto-Expires After This Date)
+                    widget: object
+                    required: true
+                    typeKey: mode
+                    hint: Required. This service time notice automatically expires after this date passes (end of day Eastern Time).
+                    types:
+                      - name: date_only
+                        label: Date Only (No Time)
+                        widget: object
+                        fields:
+                          - { name: date, label: Service Date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: true }
+                          - name: displayFormat
+                            label: Date Display Format
+                            widget: select
+                            default: weekday_long
+                            options:
+                              - { label: "Sunday, December 20, 2026", value: "weekday_long_year" }
+                              - { label: "Sunday, December 20", value: "weekday_long" }
+                              - { label: "Sun, Dec 20, 2026", value: "weekday_short_year" }
+                              - { label: "December 20, 2026", value: "month_long_year" }
+                              - { label: "Dec 20, 2026", value: "month_short_year" }
+                              - { label: "12/20/2026", value: "numeric" }
+                      - name: date_and_time
+                        label: Date & Time
+                        widget: object
+                        fields:
+                          - { name: dateTime, label: Service Date & New Time, widget: datetime, picker_utc: false, required: true }
+                          - name: displayFormat
+                            label: Date & Time Display Format
+                            widget: select
+                            default: weekday_long_time
+                            options:
+                              - { label: "Sunday, December 20, 2026 at 11:00 AM", value: "weekday_long_year_time" }
+                              - { label: "Sunday, December 20 at 11:00 AM", value: "weekday_long_time" }
+                              - { label: "Sun, Dec 20 · 11:00 AM", value: "weekday_short_dot_time" }
+                              - { label: "December 20, 2026 at 11:00 AM", value: "month_long_year_time" }
+                              - { label: "Dec 20, 2026 · 11:00 AM", value: "month_short_dot_time" }
+                              - { label: "12/20/2026 · 11:00 AM", value: "numeric_time" }
+                  - { name: overrideServiceTime, label: Sunday Card Badge Override (Optional), widget: string, required: false, hint: 'Optional short label shown on the Sunday Service card (e.g., "11:00 A.M. on Dec 20").' }
+                  - { name: startsAt, label: Start Showing At (Optional), widget: datetime, required: false, picker_utc: false, hint: Leave blank to show immediately. }
+
+              - name: event
+                label: Special Event
+                widget: object
+                summary: "Event: {{fields.title}}"
+                fields:
+                  - { name: id, label: ID, widget: uuid }
+                  - { name: active, label: Visible on Website, widget: boolean, default: true, hint: Turn off to hide immediately without deleting. }
+                  - { name: badge, label: Badge Label, widget: string, default: "Special Event" }
+                  - { name: title, label: Title, widget: string, required: true }
+                  - { name: message, label: Message, widget: text, required: true }
+                  - name: schedule
+                    label: Event Date & Time (Optional)
+                    widget: object
+                    required: false
+                    typeKey: mode
+                    hint: Choose "Date Only" or "Date & Time" — display format options automatically match your choice.
+                    types:
+                      - name: date_only
+                        label: Date Only (No Time)
+                        widget: object
+                        fields:
+                          - { name: date, label: Event Date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: true }
+                          - name: displayFormat
+                            label: Date Display Format
+                            widget: select
+                            default: weekday_long
+                            options:
+                              - { label: "Friday, December 18, 2026", value: "weekday_long_year" }
+                              - { label: "Friday, December 18", value: "weekday_long" }
+                              - { label: "Fri, Dec 18, 2026", value: "weekday_short_year" }
+                              - { label: "December 18, 2026", value: "month_long_year" }
+                              - { label: "Dec 18, 2026", value: "month_short_year" }
+                              - { label: "12/18/2026", value: "numeric" }
+                      - name: date_and_time
+                        label: Date & Time
+                        widget: object
+                        fields:
+                          - { name: dateTime, label: Event Date & Time, widget: datetime, picker_utc: false, required: true }
+                          - name: displayFormat
+                            label: Date & Time Display Format
+                            widget: select
+                            default: weekday_long_time
+                            options:
+                              - { label: "Friday, December 18, 2026 at 6:00 PM", value: "weekday_long_year_time" }
+                              - { label: "Friday, December 18 at 6:00 PM", value: "weekday_long_time" }
+                              - { label: "Fri, Dec 18 · 6:00 PM", value: "weekday_short_dot_time" }
+                              - { label: "December 18, 2026 at 6:00 PM", value: "month_long_year_time" }
+                              - { label: "Dec 18, 2026 · 6:00 PM", value: "month_short_dot_time" }
+                              - { label: "12/18/2026 · 6:00 PM", value: "numeric_time" }
+                  - { name: startsAt, label: Start Showing At (Optional), widget: datetime, required: false, picker_utc: false, hint: Leave blank to show immediately. }
+                  - { name: expiresAt, label: Expiration Date & Time (Auto-Delete), widget: datetime, required: true, picker_utc: false, hint: Hidden at this time and automatically deleted from data/announcements.json. }
+
+              - name: notice
+                label: General Notice
+                widget: object
+                summary: "Notice: {{fields.title}}"
+                fields:
+                  - { name: id, label: ID, widget: uuid }
+                  - { name: active, label: Visible on Website, widget: boolean, default: true, hint: Turn off to hide immediately without deleting. }
+                  - { name: badge, label: Badge Label, widget: string, default: "Church Notice" }
+                  - { name: title, label: Title, widget: string, required: true }
+                  - { name: message, label: Message, widget: text, required: true }
+                  - name: schedule
+                    label: Date & Time (Optional)
+                    widget: object
+                    required: false
+                    typeKey: mode
+                    hint: Choose "Date Only" or "Date & Time" — display format options automatically match your choice.
+                    types:
+                      - name: date_only
+                        label: Date Only (No Time)
+                        widget: object
+                        fields:
+                          - { name: date, label: Date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: true }
+                          - name: displayFormat
+                            label: Date Display Format
+                            widget: select
+                            default: weekday_long
+                            options:
+                              - { label: "Sunday, January 10, 2027", value: "weekday_long_year" }
+                              - { label: "Sunday, January 10", value: "weekday_long" }
+                              - { label: "Sun, Jan 10, 2027", value: "weekday_short_year" }
+                              - { label: "January 10, 2027", value: "month_long_year" }
+                              - { label: "Jan 10, 2027", value: "month_short_year" }
+                              - { label: "1/10/2027", value: "numeric" }
+                      - name: date_and_time
+                        label: Date & Time
+                        widget: object
+                        fields:
+                          - { name: dateTime, label: Date & Time, widget: datetime, picker_utc: false, required: true }
+                          - name: displayFormat
+                            label: Date & Time Display Format
+                            widget: select
+                            default: weekday_long_time
+                            options:
+                              - { label: "Sunday, January 10, 2027 at 12:00 PM", value: "weekday_long_year_time" }
+                              - { label: "Sunday, January 10 at 12:00 PM", value: "weekday_long_time" }
+                              - { label: "Sun, Jan 10 · 12:00 PM", value: "weekday_short_dot_time" }
+                              - { label: "January 10, 2027 at 12:00 PM", value: "month_long_year_time" }
+                              - { label: "Jan 10, 2027 · 12:00 PM", value: "month_short_dot_time" }
+                              - { label: "1/10/2027 · 12:00 PM", value: "numeric_time" }
+                  - { name: startsAt, label: Start Showing At (Optional), widget: datetime, required: false, picker_utc: false, hint: Leave blank to show immediately. }
+                  - { name: expiresAt, label: Expiration Date & Time (Auto-Delete), widget: datetime, required: true, picker_utc: false, hint: Hidden at this time and automatically deleted from data/announcements.json. }
 
       - name: about_intro
         label: About / Church Introduction (WYSIWYG)

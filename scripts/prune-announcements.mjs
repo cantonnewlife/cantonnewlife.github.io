@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 /**
- * Automatically deletes obsolete announcements from data/announcements.json
- * once their expiresAt timestamp (evaluated in America/New_York) has passed.
+ * Automatically deletes obsolete announcements from data/announcements.json:
+ *   - `service-time` items expire automatically after their scheduled service date passes
+ *     (end of day in America/New_York Eastern Time).
+ *   - `urgent`, `event`, and `notice` items expire at `expiresAt` (or end of their
+ *     scheduled date if `expiresAt` is omitted).
  *
  * Usage:
  *   node scripts/prune-announcements.mjs
@@ -20,6 +23,36 @@ const DEFAULT_FILE = path.resolve(__dirname, '../data/announcements.json');
 
 export function parseExpiration(value) {
   return parseChurchTimestamp(value, { endOfDay: true });
+}
+
+function extractScheduleDate(schedule) {
+  if (!schedule || typeof schedule !== 'object') return '';
+  if (schedule.mode === 'date_only' && typeof schedule.date === 'string') {
+    const m = schedule.date.trim().match(/^(\d{4}-\d{2}-\d{2})/);
+    return m ? m[1] : '';
+  }
+  const raw = schedule.dateTime || schedule.date || '';
+  const m = String(raw).trim().match(/^(\d{4}-\d{2}-\d{2})/);
+  return m ? m[1] : '';
+}
+
+export function getItemExpiration(item) {
+  if (!item || typeof item !== 'object') return null;
+
+  // Service Time Change items always expire after the scheduled service date passes
+  if (item.type === 'service-time') {
+    const serviceDate = extractScheduleDate(item.schedule);
+    if (serviceDate) {
+      return parseChurchTimestamp(serviceDate, { endOfDay: true });
+    }
+  }
+
+  if (item.expiresAt) {
+    return parseExpiration(item.expiresAt);
+  }
+
+  const fallbackDate = extractScheduleDate(item.schedule);
+  return fallbackDate ? parseChurchTimestamp(fallbackDate, { endOfDay: true }) : null;
 }
 
 function main() {
@@ -49,9 +82,14 @@ function main() {
   const removed = [];
 
   for (const item of original) {
-    const expDate = parseExpiration(item?.expiresAt);
+    const expDate = getItemExpiration(item);
     if (expDate && now >= expDate) {
-      removed.push({ id: item.id || '(no-id)', title: item.title || '(untitled)', expiresAt: item.expiresAt });
+      removed.push({
+        id: item.id || '(no-id)',
+        type: item.type || 'notice',
+        title: item.title || '(untitled)',
+        expiredAt: expDate.toISOString(),
+      });
     } else {
       kept.push(item);
     }
@@ -66,7 +104,7 @@ function main() {
 
   console.log(`Pruning ${removed.length} expired announcement(s):`);
   for (const r of removed) {
-    console.log(`  - [${r.id}] "${r.title}" (expired at ${r.expiresAt})`);
+    console.log(`  - [${r.type}] [${r.id}] "${r.title}" (expired at ${r.expiredAt})`);
   }
 
   if (dryRun) {
