@@ -260,18 +260,13 @@ window.ChurchSite = (function () {
   function getAnnouncementExpiration(item) {
     if (!item || typeof item !== 'object') return null;
 
-    // Service Time Change items automatically expire after their scheduled service date passes
-    if (item.type === 'service-time') {
-      const serviceDate = getScheduleDatePart(item.schedule);
-      if (serviceDate) {
-        return parseNaiveInEastern(serviceDate, true);
-      }
-    }
-
+    // Explicit Expiration Date & Time always takes precedence when set (including service-time overrides)
     if (item.expiresAt) {
-      return parseTimestamp(item.expiresAt, true);
+      const explicit = parseTimestamp(item.expiresAt, true);
+      if (explicit) return explicit;
     }
 
+    // Default for service-time (and fallback): expire after the scheduled date passes (end of day Eastern Time)
     const fallbackDate = getScheduleDatePart(item.schedule);
     return fallbackDate ? parseNaiveInEastern(fallbackDate, true) : null;
   }
@@ -573,6 +568,141 @@ window.ChurchSite = (function () {
     return { syncPopover };
   }
 
+  function selectClosestServiceTimeChange(activeItems, now = new Date()) {
+    const candidates = (activeItems || []).filter((item) => item && item.type === 'service-time');
+    if (!candidates.length) return null;
+
+    const nowMs = now.getTime();
+    const scored = candidates.map((item) => {
+      const ts = getScheduleSortTimestamp(item);
+      const datePart = getScheduleDatePart(item.schedule);
+      const endOfServiceDay = datePart ? parseNaiveInEastern(datePart, true) : null;
+      const isUpcomingOrToday = endOfServiceDay ? endOfServiceDay.getTime() >= nowMs : ts >= nowMs;
+      return { item, ts, isUpcomingOrToday };
+    });
+
+    const upcoming = scored.filter((s) => s.isUpcomingOrToday);
+    if (upcoming.length) {
+      upcoming.sort((a, b) => a.ts - b.ts);
+      return upcoming[0].item;
+    }
+
+    scored.sort((a, b) => Math.abs(a.ts - nowMs) - Math.abs(b.ts - nowMs));
+    return scored[0].item;
+  }
+
+  function getServiceTimeCardLabel(item) {
+    if (!item) return '';
+    if (item.overrideServiceTime && item.overrideServiceTime.trim()) {
+      return item.overrideServiceTime.trim();
+    }
+    return formatScheduleDisplay(item) || item.title || '';
+  }
+
+  function getServiceTimePillLabel(item) {
+    if (!item) return '';
+    if (item.overrideServiceTime && item.overrideServiceTime.trim()) {
+      return item.overrideServiceTime.trim();
+    }
+    const sched = item.schedule;
+    if (sched && typeof sched === 'object') {
+      const hasTime = sched.mode === 'date_and_time' || (Boolean(sched.dateTime) && sched.mode !== 'date_only');
+      if (hasTime && sched.dateTime) {
+        const dt = parseTimestamp(sched.dateTime, false);
+        if (dt) {
+          const shortDate = dt.toLocaleDateString('en-US', {
+            timeZone: CHURCH_TIMEZONE,
+            month: 'short',
+            day: 'numeric',
+          });
+          const shortTime = dt.toLocaleTimeString('en-US', {
+            timeZone: CHURCH_TIMEZONE,
+            hour: 'numeric',
+            minute: '2-digit',
+          });
+          return `${shortDate} · ${shortTime}`;
+        }
+      }
+      const datePart = getScheduleDatePart(sched);
+      if (datePart) {
+        const dt = new Date(`${datePart}T12:00:00Z`);
+        if (!Number.isNaN(dt.getTime())) {
+          return dt.toLocaleDateString('en-US', {
+            timeZone: 'UTC',
+            month: 'short',
+            day: 'numeric',
+          });
+        }
+      }
+    }
+    return formatScheduleDisplay(item) || item.title || '';
+  }
+
+  function isServiceTimeInNextServiceWindow(item, now = new Date()) {
+    const datePart = getScheduleDatePart(item?.schedule);
+    if (!datePart) return false;
+
+    const utcNoon = new Date(`${datePart}T12:00:00Z`);
+    if (Number.isNaN(utcNoon.getTime())) return false;
+
+    // Monday of that service's week (for Sunday, 6 days earlier; Mon–Sat, Monday of the same week)
+    const daysSinceMonday = (utcNoon.getUTCDay() + 6) % 7;
+    const mondayUtc = new Date(utcNoon.getTime() - daysSinceMonday * 86400000);
+    const mondayDateStr = mondayUtc.toISOString().slice(0, 10);
+
+    const windowStart = parseNaiveInEastern(mondayDateStr, false);
+    const windowEnd = parseNaiveInEastern(datePart, true);
+    if (!windowStart || !windowEnd) return false;
+
+    const nowMs = now.getTime();
+    return nowMs >= windowStart.getTime() && nowMs <= windowEnd.getTime();
+  }
+
+  function applyServiceTimeOverride(closestChange, now = new Date()) {
+    if (!closestChange) return;
+    const cardLabel = getServiceTimeCardLabel(closestChange);
+    const pillLabel = getServiceTimePillLabel(closestChange);
+    if (!cardLabel && !pillLabel) return;
+
+    // 1. Update Sunday Service card badge (index.html) for the closest active service-time change
+    document.querySelectorAll('[data-service-override]').forEach((slot) => {
+      slot.textContent = `Schedule Update: ${cardLabel}`;
+      slot.hidden = false;
+    });
+
+    // 2. Update header & mobile menu service time pills ONLY when this change is for the next service
+    //    (from Monday 12:00 AM Eastern Time before the service change date through the end of that date)
+    if (!isServiceTimeInNextServiceWindow(closestChange, now)) return;
+
+    const fullDescription = `Service Time Change: ${cardLabel}${closestChange.title ? ` — ${closestChange.title}` : ''}`;
+    document.querySelectorAll('.nav-cta').forEach((cta) => {
+      const defaultSpan = cta.querySelector('[data-site="church.service.shortLabel"]');
+      if (defaultSpan) defaultSpan.hidden = true;
+
+      let overrideSpan = cta.querySelector('.nav-cta-override');
+      if (!overrideSpan) {
+        overrideSpan = document.createElement('span');
+        overrideSpan.className = 'nav-cta-override';
+        cta.appendChild(overrideSpan);
+      }
+      overrideSpan.innerHTML = `<span class="nav-cta-tag">Updated</span><span>${escapeHtml(pillLabel)}</span>`;
+      cta.classList.add('has-service-override');
+      cta.setAttribute('title', fullDescription);
+      cta.setAttribute('aria-label', fullDescription);
+    });
+
+    document.querySelectorAll('.mobile-service-pill').forEach((pill) => {
+      let badge = pill.querySelector('.mobile-service-override');
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'service-override-badge mobile-service-override';
+        pill.appendChild(badge);
+      }
+      badge.textContent = `Schedule Update: ${cardLabel}`;
+      pill.classList.add('has-service-override');
+    });
+  }
+
   async function loadAnnouncements() {
     const region = document.getElementById('announcements-region');
     const listEl = document.getElementById('announcements-list');
@@ -587,13 +717,10 @@ window.ChurchSite = (function () {
         .filter((item) => isAnnouncementVisibleNow(item, now))
         .sort(compareAnnouncements);
 
-      // Apply service time override badge if any active announcement sets one
-      const override = activeItems.find((a) => a.overrideServiceTime && a.overrideServiceTime.trim());
-      if (override) {
-        document.querySelectorAll('[data-service-override]').forEach((slot) => {
-          slot.textContent = `Schedule Update: ${override.overrideServiceTime}`;
-          slot.hidden = false;
-        });
+      // Update Sunday Service card (closest change) and header/menu pills (starting Monday before that service)
+      const closestServiceChange = selectClosestServiceTimeChange(activeItems, now);
+      if (closestServiceChange) {
+        applyServiceTimeOverride(closestServiceChange, now);
       }
 
       if (!activeItems.length) {

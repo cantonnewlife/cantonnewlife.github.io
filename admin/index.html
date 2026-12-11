@@ -15,9 +15,11 @@
   <link rel="apple-touch-icon" href="../assets/images/favicon.png">
 
   <link href="./config.yml" type="text/yaml" rel="cms-config-url">
+  <script>window.CMS_MANUAL_INIT = true;</script>
 </head>
 <body>
-  <!-- Sveltia CMS: modern, lightweight Git-backed CMS with GitHub authentication -->
-  <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js" type="module"></script>
+  <!-- Loads Sveltia CMS, registers reactive schedule_picker field type, then initializes -->
+  <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+  <script src="./schedule-widget.js"></script>
 </body>
 </html>

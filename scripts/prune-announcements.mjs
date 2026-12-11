@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /**
  * Automatically deletes obsolete announcements from data/announcements.json:
- *   - `service-time` items expire automatically after their scheduled service date passes
- *     (end of day in America/New_York Eastern Time).
- *   - `urgent`, `event`, and `notice` items expire at `expiresAt` (or end of their
- *     scheduled date if `expiresAt` is omitted).
+ *   - If `expiresAt` is set on any item (including `service-time`), it expires at `expiresAt`.
+ *   - If `expiresAt` is omitted/blank (the default for `service-time`), it expires after its
+ *     scheduled date passes (end of day in America/New_York Eastern Time).
  *
  * Usage:
  *   node scripts/prune-announcements.mjs
@@ -39,18 +38,13 @@ function extractScheduleDate(schedule) {
 export function getItemExpiration(item) {
   if (!item || typeof item !== 'object') return null;
 
-  // Service Time Change items always expire after the scheduled service date passes
-  if (item.type === 'service-time') {
-    const serviceDate = extractScheduleDate(item.schedule);
-    if (serviceDate) {
-      return parseChurchTimestamp(serviceDate, { endOfDay: true });
-    }
-  }
-
+  // Explicit Expiration Date & Time always takes precedence when set (including service-time overrides)
   if (item.expiresAt) {
-    return parseExpiration(item.expiresAt);
+    const explicit = parseExpiration(item.expiresAt);
+    if (explicit) return explicit;
   }
 
+  // Default for service-time (and fallback): expire after the scheduled date passes (end of day Eastern Time)
   const fallbackDate = extractScheduleDate(item.schedule);
   return fallbackDate ? parseChurchTimestamp(fallbackDate, { endOfDay: true }) : null;
 }
