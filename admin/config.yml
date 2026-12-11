@@ -61,7 +61,7 @@ collections:
       - name: preacher
         label: Preacher
         widget: string
-        default: "Laurence W. Veinott"
+        default: "Larry Veinott"
         required: true
       - name: books
         label: Books of the Bible

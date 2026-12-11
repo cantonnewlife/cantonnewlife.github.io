@@ -33,6 +33,7 @@
 
   const state = {
     perPage: 12,
+    defaultPreacher: '',
     allSermons: [],
     filteredSermons: [],
     bookList: [],
@@ -806,7 +807,11 @@
 
     els.readerMeta.innerHTML = books || '<span class="book-pill">Sermon</span>';
     els.readerTitle.textContent = sermon.title;
-    els.readerByline.textContent = `Preached on ${dateStr} · ${sermon.preacher || 'Laurence W. Veinott'} · ${sermon.readMins || 5} min read`;
+    const preacherName = sermon.preacher || state.defaultPreacher;
+    const bylineParts = [`Preached on ${dateStr}`];
+    if (preacherName) bylineParts.push(preacherName);
+    bylineParts.push(`${sermon.readMins || 5} min read`);
+    els.readerByline.textContent = bylineParts.join(' · ');
     els.readerProse.style.setProperty('--reader-font-size', `${state.readerFontSize}rem`);
     els.readerProse.innerHTML = '<p style="color: var(--color-ink-muted);">Loading sermon text…</p>';
 
@@ -1068,6 +1073,7 @@
     try {
       const cfg = await window.ChurchSite.getConfig();
       state.perPage = cfg.sermons?.perPage || 12;
+      state.defaultPreacher = cfg.pastor?.displayName || '';
       await loadSermonsIndex();
       openDeepLinkedSermonIfAny();
     } catch (err) {

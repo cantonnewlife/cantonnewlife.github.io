@@ -18,6 +18,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const SERMONS_DIR = path.join(ROOT, 'content/sermons');
+const SITE_CONFIG_PATH = path.join(ROOT, 'data/site-config.json');
 const INDEX_OUT = path.join(ROOT, 'data/sermons-index.json');
 const SEARCH_OUT = path.join(ROOT, 'data/sermons-search.json');
 
@@ -189,11 +190,21 @@ function normalizeDate(rawDate, filename) {
   return '1970-01-01';
 }
 
+function getDefaultPreacher() {
+  try {
+    const cfg = JSON.parse(fs.readFileSync(SITE_CONFIG_PATH, 'utf8'));
+    return String(cfg.pastor?.displayName || '').trim();
+  } catch {
+    return '';
+  }
+}
+
 export function buildSermonsData({ sermonsDir = SERMONS_DIR, now = new Date() } = {}) {
   if (!fs.existsSync(sermonsDir)) {
     fs.mkdirSync(sermonsDir, { recursive: true });
   }
 
+  const defaultPreacher = getDefaultPreacher();
   const files = fs
     .readdirSync(sermonsDir)
     .filter((f) => f.endsWith('.md') && !f.startsWith('_'));
@@ -223,7 +234,7 @@ export function buildSermonsData({ sermonsDir = SERMONS_DIR, now = new Date() } 
     const slug = filename.replace(/\.md$/, '');
     const date = normalizeDate(data.date, filename);
     const title = normalizePastedText(data.title || slug).trim();
-    const preacher = normalizePastedText(data.preacher || 'Laurence W. Veinott').trim();
+    const preacher = normalizePastedText(data.preacher || defaultPreacher).trim();
     const books = Array.isArray(data.books)
       ? Array.from(new Set(data.books.map((b) => (b === 'Psalm' ? 'Psalms' : String(b).trim())).filter(Boolean)))
       : [];
