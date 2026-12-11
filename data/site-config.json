@@ -43,9 +43,9 @@
     "mailNote": "Checks may be made payable to \"Canton New Life Presbyterian Church\" and placed in the Sunday offering or mailed to our church address."
   },
   "contactForm": {
-    "provider": "prototype",
+    "provider": "web3forms",
     "endpoint": "",
-    "web3formsAccessKey": "",
+    "web3formsAccessKey": "db43da14-787a-4d05-9ef9-428d93e9f569",
     "turnstileSiteKey": "",
     "cooldownSeconds": 45
   }

@@ -528,11 +528,16 @@
         subject: `New Church Website Message from ${payload.name}`,
         from_name: 'Canton New Life Website',
         name: payload.name,
-        email: payload.email || 'no-email-provided@cantonnewlife.org',
         phone: payload.phone || '(not provided)',
         message: payload.message,
         botcheck: false,
       };
+      if (payload.email) {
+        body.email = payload.email;
+        body.replyto = payload.email;
+      } else {
+        body.contact_email = '(not provided — please reply by phone)';
+      }
       if (turnstileToken) body['cf-turnstile-response'] = turnstileToken;
 
       const res = await fetch('https://api.web3forms.com/submit', {
