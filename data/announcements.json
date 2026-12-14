@@ -30,8 +30,9 @@
       "active": true,
       "message": "Pastor Larry is away, and someone else will start at 10am",
       "schedule": {
-        "mode": "date_and_time",
-        "dateTime": "2026-12-20T10:00"
+        "mode": "date_only",
+        "date": "2026-12-20",
+        "canceled": true
       }
     }
   ]
