@@ -23,17 +23,6 @@
         "dateTime": "2027-01-10T12:00",
         "expiresAt": "2027-01-10T13:00"
       }
-    },
-    {
-      "type": "service-time",
-      "id": "41771264-be9c-4e61-aa9e-5e72df7d31f2",
-      "active": true,
-      "message": "Pastor Larry is away, and someone else will start at 10am",
-      "schedule": {
-        "mode": "date_only",
-        "date": "2026-12-20",
-        "canceled": true
-      }
     }
   ]
 }
