@@ -23,6 +23,18 @@
         "dateTime": "2027-01-10T12:00",
         "expiresAt": "2027-01-10T13:00"
       }
+    },
+    {
+      "type": "event",
+      "id": "bee01b8d-cd79-4546-b90a-e82975c55e07",
+      "active": true,
+      "title": "Candle Light Service",
+      "message": "On Sunday, December 20th our 10:30 morning worship service will consist of readings from scripture regarding the birth of our Savior, carol singing, and a Christmas message.  We will close the service  with a candlelight singing of Silent Night. Please join us for this special celebration of the birthday of Christ.",
+      "schedule": {
+        "mode": "date_only",
+        "date": "2026-12-20",
+        "expiresAt": "2026-12-20T23:59"
+      }
     }
   ]
 }
